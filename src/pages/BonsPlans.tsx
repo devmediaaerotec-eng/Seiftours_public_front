@@ -112,7 +112,7 @@ export default function BonsPlans() {
                       to={d.to}
                       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-gray-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#064B5C]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A7C95] focus-visible:ring-offset-2"
                     >
-                      <div className="skeleton relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#064B5C] to-[#0A7C95]">
+                      <div className="skeleton relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#064B5C] to-[#0A7C95]">
                         {d.image_url && (
                           <img
                             src={d.image_url}

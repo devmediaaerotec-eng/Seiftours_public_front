@@ -56,14 +56,14 @@ export default function CircuitPage() {
                 contactSubject="circuits"
               />
             ) : (
-              <ul className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                 {circuits.map((c) => {
                   const stops = c.attributes?.stops ?? [];
                   const highlights = c.attributes?.highlights ?? [];
                   return (
                     <li key={c.id}>
-                      <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-gray-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-800/10 sm:flex-row">
-                        <div className="skeleton relative aspect-[16/10] shrink-0 overflow-hidden sm:aspect-auto sm:w-2/5">
+                      <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-gray-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-800/10">
+                        <div className="skeleton relative aspect-[16/10] shrink-0 overflow-hidden">
                           {c.image_url ? (
                             <img
                               src={c.image_url}
@@ -142,7 +142,7 @@ export default function CircuitPage() {
                                     )}
                                     <p className="text-[11px] text-gray-500">À partir de</p>
                                     <p className="flex items-baseline gap-1">
-                                      <span className="text-2xl font-extrabold text-brand-600">{amount(c.new_price, c.currency)}</span>
+                                      <span className="whitespace-nowrap text-2xl font-extrabold text-brand-600">{amount(c.new_price, c.currency)}</span>
                                       <span className="text-xs text-gray-500">/ pers.</span>
                                     </p>
                                   </>
@@ -152,9 +152,9 @@ export default function CircuitPage() {
                               </div>
                               <Link
                                 to={`/reserver/${c.slug}`}
-                                className="relative z-10 inline-flex items-center gap-1.5 rounded-xl bg-gold-500 px-5 py-2.5 text-sm font-bold text-brand-950 shadow-md transition hover:shadow-lg hover:bg-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-800 focus-visible:ring-offset-2"
+                                className="relative z-10 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-gold-500 px-5 py-2.5 text-sm font-bold text-brand-950 shadow-md transition hover:shadow-lg hover:bg-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-800 focus-visible:ring-offset-2"
                               >
-                                {c.new_price != null ? "Réserver ce circuit" : "Demander un devis"}
+                                {c.new_price != null ? "Réserver" : "Devis"}
                                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
                               </Link>
                             </div>

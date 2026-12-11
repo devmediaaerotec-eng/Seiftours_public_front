@@ -391,7 +391,7 @@ function BusCard({ bus, photoIndex, onOpen, onRequest }: { bus: FleetBus; photoI
   const subtitle = [bus.brand, bus.model].filter(Boolean).join(" ");
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
+      <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
         {bus.image_url ? (
           <button type="button" onClick={() => onOpen(photoIndex)} aria-label={`Agrandir la photo : ${TYPE_LABEL[bus.bus_type]} ${bus.seats} places`} className="block h-full w-full">
             <img src={assetUrl(bus.image_url)} alt={`${TYPE_LABEL[bus.bus_type]} ${bus.seats} places`} loading="lazy" decoding="async"
