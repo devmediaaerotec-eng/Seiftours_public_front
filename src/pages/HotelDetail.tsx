@@ -5,7 +5,7 @@ import ImageCarousel from "@/components/ImageCarousel";
 import StayEditor, { type Stay } from "@/components/Stayeditor";
 import { mygoApi, extractSearchHotels, extractHotelId } from "@/lib/mygoApi";
 import { friendlyApiError } from "@/lib/hotelCatalog";
-import { decodeRooms, diffDays, encodeRooms, fromISO, isISO, todayISO, toRoomOptions, type RoomOption } from "@/lib/booking";
+import { decodeRooms, diffDays, encodeRooms, freeChildLabel, fromISO, isISO, todayISO, toRoomOptions, type RoomOption } from "@/lib/booking";
 import { saveDraft } from "@/lib/checkoutDraft";
 import { amountsFor, cancellationSummary, withMarkup } from "@/lib/Payment";
 import { useBookingConfig } from "@/hooks/useBookingConfig";
@@ -139,6 +139,7 @@ export default function HotelDetail() {
   const [offers, setOffers] = useState<RoomOption[]>([]);
   // The hotel's promotion for these dates, as MyGo returns it (rate, sometimes a title)
   const [promo, setPromo] = useState<{ rate: number; title: string } | null>(null);
+  const [freeChild, setFreeChild] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -188,6 +189,7 @@ export default function HotelDetail() {
       setOffers([]);
       setToken(null);
       setPromo(null);
+      setFreeChild(null);
       setSearchedAt(null);
       return;
     }
@@ -207,6 +209,7 @@ export default function HotelDetail() {
         setOffers(options);
         const rate = parseFloat(match?.Promotion?.Rate);
         setPromo(rate > 0 ? { rate, title: String(match?.Promotion?.Title ?? "").trim() } : null);
+        setFreeChild(freeChildLabel(match?.FreeChild));
         setSearchedAt(Date.now());
         // keep the previous choice if it still exists, otherwise the first offer
         setPick((prev) => {
@@ -475,6 +478,12 @@ export default function HotelDetail() {
                     <strong>Promotion -{Math.round(promo.rate)} %</strong>
                     {promo.title ? ` · ${promo.title}` : " déjà déduite des prix ci-dessous"}
                   </span>
+                </p>
+              )}
+              {hasDates && freeChild && offers.length > 0 && (
+                <p className="mt-2 flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800 ring-1 ring-emerald-600/20">
+                  <Baby className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {freeChild}
                 </p>
               )}
 

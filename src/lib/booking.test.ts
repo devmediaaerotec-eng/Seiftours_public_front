@@ -10,6 +10,7 @@ import {
   isISO,
   pickDay,
   toRoomOptions,
+  freeChildLabel,
 } from "./booking.ts";
 
 test("date helpers cross month and year ends", () => {
@@ -94,4 +95,12 @@ test("toRoomOptions: numeric ids, one price per requested room summed, room miss
     RoomId: 453, Name: "Villa", BoardingId: 5, BoardingName: "Demi pension", Price: 190.5, BasePrice: 210, NotRefundable: true, MinStay: 4, CancellationPolicy: undefined,
   });
   assert.deepEqual(toRoomOptions(null), []);
+});
+
+test("freeChildLabel: one, several with the same age, different ages, nothing", () => {
+  assert.equal(freeChildLabel([{ Order: 1, Age: 12 }]), "1er enfant gratuit jusqu'à 12 ans");
+  assert.equal(freeChildLabel([{ Order: 2, Age: 4 }, { Order: 1, Age: 4 }]), "2 enfants gratuits jusqu'à 4 ans");
+  assert.equal(freeChildLabel([{ Order: 1, Age: 12 }, { Order: 2, Age: 4 }]), "Enfants gratuits : 1er jusqu'à 12 ans, 2e jusqu'à 4 ans");
+  assert.equal(freeChildLabel(undefined), null);
+  assert.equal(freeChildLabel([]), null);
 });

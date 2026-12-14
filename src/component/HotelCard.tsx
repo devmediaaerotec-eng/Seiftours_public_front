@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Star, MapPin, Building2, CalendarX, ArrowRight, BadgePercent, Coffee, Ban, Moon } from "lucide-react";
+import { Star, MapPin, Building2, CalendarX, ArrowRight, BadgePercent, Coffee, Ban, Moon, Baby } from "lucide-react";
 import { Link } from "react-router-dom";
 import { encodeRooms, type RoomConfig } from "@/lib/booking";
 
@@ -23,10 +23,12 @@ export interface Hotel {
   nights?: number;
 }
 
-/** What MyGo tells about a hotel's cheapest offer. There is no structured "free child" or "free board" field. */
+/** What MyGo tells about a hotel's offer for the searched dates. */
 export interface HotelDeal {
   rate?: number;
   title?: string;
+  /** e.g. "1er enfant gratuit jusqu'à 12 ans" (MyGo FreeChild) */
+  freeChild?: string;
   /** Supplier price of the stay before the promotion */
   oldPrice?: number;
   board?: string;
@@ -133,6 +135,12 @@ function DealDetails({ deal }: { deal: HotelDeal }) {
         <p title={deal.title} className="flex items-start gap-1.5 text-xs font-medium leading-snug text-gold-700">
           <BadgePercent className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="line-clamp-2">{deal.title}</span>
+        </p>
+      )}
+      {deal.freeChild && (
+        <p className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+          <Baby className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          {deal.freeChild}
         </p>
       )}
       <div className="flex flex-wrap gap-1.5">

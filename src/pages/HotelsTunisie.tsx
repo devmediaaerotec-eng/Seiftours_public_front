@@ -25,6 +25,7 @@ import {
   addDays,
   decodeRooms,
   diffDays,
+  freeChildLabel,
   toRoomOptions,
   encodeRooms,
   fromISO,
@@ -275,6 +276,7 @@ export default function HotelsTunisie() {
           found[String(id)] = {
             rate: rate >= 1 ? rate : undefined,
             title: String(entry?.Promotion?.Title ?? "").trim() || undefined,
+            freeChild: freeChildLabel(entry?.FreeChild) ?? undefined,
             oldPrice,
             board: cheapest?.BoardingName || undefined,
             notRefundable: cheapest?.NotRefundable,
@@ -436,7 +438,7 @@ export default function HotelsTunisie() {
 
   // A search gives the real promotion rate; before that, the catalogue's "Promo" theme
   const isPromo = useCallback(
-    (h: Hotel) => (searched ? !!deals[h.id!]?.rate : h.badge === "Promo"),
+    (h: Hotel) => (searched ? !!(deals[h.id!]?.rate || deals[h.id!]?.freeChild) : h.badge === "Promo"),
     [searched, deals]
   );
 
@@ -799,7 +801,13 @@ export default function HotelsTunisie() {
                             price: hasPrice(h) ? customer(h.price as number) : h.price,
                             oldPrice: hasPrice(h) && deal?.oldPrice ? customer(deal.oldPrice) : undefined,
                             // same rule as the Promotions filter, so a badge always matches it
-                            badge: !searched ? h.badge : deal?.rate ? `-${Math.round(deal.rate)} %` : undefined,
+                            badge: !searched
+                              ? h.badge
+                              : deal?.rate
+                                ? `-${Math.round(deal.rate)} %`
+                                : deal?.freeChild
+                                  ? "Enfant gratuit"
+                                  : undefined,
                             deal: hasPrice(h) ? deal : undefined,
                             nights,
                           }}
