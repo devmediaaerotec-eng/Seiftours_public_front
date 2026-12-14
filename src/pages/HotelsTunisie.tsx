@@ -519,16 +519,16 @@ export default function HotelsTunisie() {
         </div>
       </section>
 
-      {/* ───────────────────── Search card (overlaps banner) ───────────────────── */}
+      {/* ───────────────── Search bar (overlaps banner): borderless fields, thin dividers ───────────────── */}
       <div className="relative z-10 mx-auto -mt-8 max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSearch();
           }}
-          className="rounded-2xl border border-gray-100 bg-white p-2 shadow-lg ring-1 ring-black/[0.03]"
+          className="rounded-2xl bg-white p-1.5 shadow-[0_10px_40px_-12px_rgba(6,48,58,0.25)] ring-1 ring-gray-200/70"
         >
-          <div className="grid grid-cols-1 items-stretch gap-2 md:grid-cols-2 lg:grid-cols-[1.1fr_1.8fr_1.2fr_auto]">
+          <div className="search-bar grid grid-cols-1 items-center divide-y divide-gray-100 lg:grid-cols-[1.1fr_1.7fr_1.2fr_auto] lg:divide-x lg:divide-y-0">
             <DestinationPicker
               value={form.cityName}
               options={destinationOptions}
@@ -538,7 +538,6 @@ export default function HotelsTunisie() {
             />
 
             <DateRangePicker
-              className="md:col-span-2 lg:col-span-1"
               label="Dates"
               value={{ from: form.checkIn || undefined, to: form.checkOut || undefined }}
               onChange={(r) => setForm((f) => ({ ...f, checkIn: r.from ?? "", checkOut: r.to ?? "" }))}
@@ -546,29 +545,26 @@ export default function HotelsTunisie() {
               lang="FR"
             />
 
-            <div>
-              <RoomComposer
-                rooms={form.rooms}
-                onChange={(rooms) => setForm((f) => ({ ...f, rooms }))}
-              />
-            </div>
+            <RoomComposer rooms={form.rooms} onChange={(rooms) => setForm((f) => ({ ...f, rooms }))} />
 
-            <button
-              type="submit"
-              disabled={searchLoading}
-              className="flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-gold-500 px-7 text-sm font-bold text-brand-950 transition hover:bg-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-60 md:col-span-2 lg:col-span-1"
-            >
-              {searchLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              ) : (
-                <Search className="h-4 w-4" aria-hidden="true" />
-              )}
-              Rechercher
-            </button>
+            <div className="pt-1.5 lg:pl-1.5 lg:pt-0">
+              <button
+                type="submit"
+                disabled={searchLoading}
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-6 text-sm font-bold text-brand-950 transition hover:bg-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:opacity-60"
+              >
+                {searchLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                )}
+                Rechercher
+              </button>
+            </div>
           </div>
 
           {searchError && (
-            <p role="alert" className="mt-2 flex items-center gap-1.5 px-2 pb-1 text-xs text-red-600">
+            <p role="alert" className="mt-1 flex items-center gap-1.5 px-3 pb-1 text-xs text-red-600">
               <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {searchError}
             </p>
@@ -576,96 +572,85 @@ export default function HotelsTunisie() {
         </form>
       </div>
 
-      {/* ───────────────────────── Filters (one slim line) ───────────────────────── */}
+      {/* ───────────── Filters: one slim line of pills (scrolls sideways on a phone) ───────────── */}
       <section className="mx-auto mt-4 max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            {/* Category: one compact segmented control */}
-            <div
-              role="group"
-              aria-label="Catégorie"
-              className="inline-flex overflow-hidden rounded-lg border border-gray-200 bg-white text-sm"
-            >
-              {([null, 3, 4, 5] as const).map((s, i) => {
-                const active = minStars === s;
-                return (
-                  <button
-                    key={s ?? "all"}
-                    type="button"
-                    onClick={() => setMinStars(s)}
-                    aria-pressed={active}
-                    className={`flex items-center gap-1 px-3 py-1.5 font-medium transition-colors ${
-                      i > 0 ? "border-l border-gray-200" : ""
-                    } ${
-                      active
-                        ? "bg-brand-100 text-brand-600"
-                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                    }`}
-                  >
-                    {s === null ? (
-                      "Toutes"
-                    ) : (
-                      <>
-                        {s}
-                        <Star className="h-3.5 w-3.5 fill-gold-500 text-gold-500" aria-hidden="true" />
-                        {s < 5 && <span className="text-xs text-gray-400">+</span>}
-                      </>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Availability: a switch instead of a checkbox */}
-            {searched && (
-              <button
-                type="button"
-                role="switch"
-                aria-checked={onlyAvailable}
-                onClick={() => setOnlyAvailable((v) => !v)}
-                className="flex items-center gap-2 rounded text-sm text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
-              >
-                <span
-                  className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${
-                    onlyAvailable ? "bg-brand-600" : "bg-gray-300"
+        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 py-0.5 text-[13px] [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] sm:mx-0 sm:px-0 sm:[mask-image:none] [&::-webkit-scrollbar]:hidden">
+          {/* Category */}
+          <div role="group" aria-label="Catégorie" className="flex shrink-0 items-center rounded-full bg-gray-100 p-0.5">
+            {([null, 3, 4, 5] as const).map((s) => {
+              const active = minStars === s;
+              return (
+                <button
+                  key={s ?? "all"}
+                  type="button"
+                  onClick={() => setMinStars(s)}
+                  aria-pressed={active}
+                  aria-label={s === null ? "Toutes les catégories" : `${s} étoiles${s < 5 ? " et plus" : ""}`}
+                  className={`flex h-7 items-center gap-0.5 rounded-full px-3 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                    active ? "bg-white text-brand-800 shadow-sm" : "text-gray-500 hover:text-gray-900"
                   }`}
                 >
-                  <span
-                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${
-                      onlyAvailable ? "left-[18px]" : "left-0.5"
-                    }`}
-                  />
-                </span>
-                Disponibles uniquement
-              </button>
-            )}
-
-            <button
-              type="button"
-              aria-pressed={onlyPromo}
-              onClick={() => setOnlyPromo((v) => !v)}
-              className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
-                onlyPromo
-                  ? "border-gold-500 bg-gold-50 text-gold-700"
-                  : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-              }`}
-            >
-              <BadgePercent className="h-4 w-4" aria-hidden="true" />
-              Promotions
-            </button>
+                  {s === null ? (
+                    "Toutes"
+                  ) : (
+                    <>
+                      {s}
+                      <Star className="h-3 w-3 fill-gold-500 text-gold-500" aria-hidden="true" />
+                      {s < 5 && <span className="text-gray-400">+</span>}
+                    </>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
+          <span className="h-5 w-px shrink-0 bg-gray-200" aria-hidden="true" />
+
+          <button
+            type="button"
+            aria-pressed={onlyPromo}
+            onClick={() => setOnlyPromo((v) => !v)}
+            className={`flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+              onlyPromo ? "border-red-500 bg-red-500 text-white shadow-sm" : "border-gray-200 bg-white text-gray-600 hover:text-gray-900"
+            }`}
+          >
+            <BadgePercent className="h-3.5 w-3.5" aria-hidden="true" />
+            Promotions
+          </button>
+
+          {/* Availability */}
+          {searched && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={onlyAvailable}
+              onClick={() => setOnlyAvailable((v) => !v)}
+              className={`flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-3 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                onlyAvailable ? "border-brand-600/30 bg-brand-50 text-brand-800" : "border-gray-200 bg-white text-gray-600 hover:text-gray-900"
+              }`}
+            >
+              <span className={`relative h-4 w-7 shrink-0 rounded-full transition-colors ${onlyAvailable ? "bg-brand-600" : "bg-gray-300"}`}>
+                <span
+                  className={`absolute top-0.5 h-3 w-3 rounded-full bg-white shadow transition-all ${
+                    onlyAvailable ? "left-[14px]" : "left-0.5"
+                  }`}
+                />
+              </span>
+              Disponibles
+            </button>
+          )}
+
           {/* Sort */}
-          <div className="relative">
+          <div className="relative ml-auto shrink-0">
             <ArrowUpDown
-              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-gray-400"
               aria-hidden="true"
             />
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
               aria-label="Trier par"
-              className="cursor-pointer rounded-lg border border-gray-200 bg-white py-1.5 pl-8 pr-3 text-sm font-medium text-gray-700 outline-none transition hover:border-gray-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
+              className="h-8 cursor-pointer appearance-none rounded-full border border-gray-200 bg-white pl-8 pr-4 font-medium text-gray-700 outline-none transition hover:border-gray-300 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
             >
               <option value="recommended">Recommandés</option>
               <option value="price-asc">Prix croissant</option>

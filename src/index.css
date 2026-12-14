@@ -222,3 +222,25 @@
 @media (min-width: 640px) {
   .st-cal .rdp-months { flex-wrap: nowrap; }
 }
+
+/* Hotels page search bar: the shared pickers lose their own box and sit between thin dividers.
+   Scoped to .search-bar so the home, flights and booking editor keep their look. */
+.search-bar > div > button[aria-haspopup] {
+  min-height: 52px;
+  border-color: transparent;
+  border-radius: 0.75rem;
+  background: transparent;
+  box-shadow: none;
+}
+.search-bar > div > button[aria-haspopup]:hover {
+  border-color: transparent;
+  background: rgb(243 247 248);
+}
+.search-bar > div > button[aria-haspopup][aria-expanded="true"] {
+  border-color: transparent;
+  background: rgb(236 245 247);
+  box-shadow: none;
+}
+.search-bar > div > button[aria-haspopup]:focus-visible {
+  box-shadow: 0 0 0 2px rgb(10 124 149 / 0.4);
+}
