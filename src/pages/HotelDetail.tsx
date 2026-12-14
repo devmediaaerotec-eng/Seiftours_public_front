@@ -288,7 +288,6 @@ export default function HotelDetail() {
   const hotelName: string = (detail?.Name ?? nameFromUrl) || `Hôtel #${hotelId}`;
   const hotelCity: string = detail?.City?.Name ?? "";
   const hotelStars: number = Math.min(detail?.Category?.Star ?? detail?.Stars ?? 3, 5);
-  const hotelPhone: string = detail?.Phone ?? detail?.Tel ?? "";
   const hotelAddress: string = detail?.Adress ?? detail?.Address ?? "";
 
   // Customer prices = supplier price + agency markup (same rule the server applies when booking)
@@ -421,12 +420,6 @@ export default function HotelDetail() {
                   <MapPin className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
                   {[hotelAddress, hotelCity].filter(Boolean).join(", ")}
                 </span>
-              )}
-              {hotelPhone && (
-                <a href={`tel:${hotelPhone}`} className="inline-flex items-center gap-1.5 hover:text-brand-600">
-                  <Phone className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-                  {hotelPhone}
-                </a>
               )}
             </div>
           </div>
