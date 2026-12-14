@@ -189,11 +189,11 @@ function Shell({
   const Tag = as;
   return (
     <Tag
-      className={`flex items-center gap-3 rounded-xl border border-gray-300 bg-white px-3.5 py-2 transition focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600/20 ${className}`}
+      className={`flex min-h-[52px] items-center gap-3 rounded-lg border border-gray-200 bg-white px-3 py-1.5 transition hover:border-gray-300 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-600/15 ${className}`}
     >
-      <span className="shrink-0 text-brand-800">{icon}</span>
+      <span className="shrink-0 text-brand-600 [&>svg]:h-[18px] [&>svg]:w-[18px]">{icon}</span>
       <span className="block min-w-0 flex-1 text-left">
-        <span className="block text-[11px] font-medium leading-4 text-gray-500">{label}</span>
+        <span className="block text-[10px] font-semibold uppercase leading-4 tracking-wider text-gray-400">{label}</span>
         {children}
       </span>
     </Tag>
@@ -201,7 +201,7 @@ function Shell({
 }
 
 const inputClass =
-  "block w-full min-w-0 bg-transparent text-[15px] font-medium text-gray-900 outline-none placeholder:font-normal placeholder:text-gray-500";
+  "block w-full min-w-0 bg-transparent text-sm font-medium text-gray-900 outline-none placeholder:font-normal placeholder:text-gray-400";
 
 function Guests({
   label,
@@ -251,7 +251,7 @@ function Guests({
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-haspopup="dialog"
-          className="block w-full truncate text-left text-[15px] font-medium text-gray-900 outline-none"
+          className="block w-full truncate text-left text-sm font-medium text-gray-900 outline-none"
         >
           {summary}
         </button>
@@ -425,12 +425,12 @@ export default function HeroSearch() {
   );
 
   return (
-    <div className="relative z-10 mx-3 -mt-16 rounded-2xl border border-gray-100 bg-white shadow-2xl sm:mx-6">
+    <div className="relative z-10 mx-3 -mt-16 rounded-2xl bg-white shadow-[0_18px_50px_-16px_rgba(6,48,58,0.35)] ring-1 ring-gray-200/70 sm:mx-6">
       {/* Tabs */}
       <div
         role="tablist"
         aria-label="Type de recherche"
-        className="flex overflow-x-auto border-b border-gray-100 px-2 [scrollbar-width:none] sm:px-4"
+        className="flex gap-1 overflow-x-auto border-b border-gray-100 px-2 [scrollbar-width:none] sm:px-4"
       >
         {TAB_DEFS.map(({ id, Icon }) => {
           const active = tab === id;
@@ -441,13 +441,13 @@ export default function HeroSearch() {
               role="tab"
               aria-selected={active}
               onClick={() => switchTab(id)}
-              className={`relative flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-3.5 text-sm transition-colors sm:px-4 ${
+              className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-3 text-[13px] transition-colors ${
                 active
-                  ? "font-semibold text-brand-600 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:bg-gold-500"
-                  : "font-medium text-gray-700 hover:text-brand-600"
+                  ? "font-semibold text-brand-800 after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-gold-500"
+                  : "font-medium text-gray-500 hover:text-brand-800"
               }`}
             >
-              <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+              <Icon className={`h-4 w-4 ${active ? "text-brand-600" : ""}`} aria-hidden="true" />
               {L.tabs[id]}
             </button>
           );
@@ -456,12 +456,12 @@ export default function HeroSearch() {
 
       {/* Fields */}
       <form onSubmit={handleSubmit} role="tabpanel" className="p-4 sm:p-5">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {/* hero-fields: the shared date picker takes the same light look as these fields (index.css) */}
+        <div className="hero-fields grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {tab === "hotels" && (
             <>
               <Shell
                 as="label"
-                className="sm:col-span-2"
                 icon={<MapPin className="h-5 w-5" aria-hidden="true" />}
                 label={L.destination}
               >
@@ -481,14 +481,16 @@ export default function HeroSearch() {
                 </datalist>
               </Shell>
 
+              {guests(true, L.roomsLabel)}
+              {/* full row: both dates and the nights stay readable */}
               <DateRangePicker
+                className="sm:col-span-2"
                 label={L.dates}
                 value={dates}
                 onChange={setDates}
                 min={today}
                 lang={lang}
               />
-              {guests(true, L.roomsLabel)}
             </>
           )}
 
@@ -603,6 +605,7 @@ export default function HeroSearch() {
               </Shell>
 
               <DateRangePicker
+                className="sm:col-span-2"
                 label={tripType === "return" ? L.dates : L.departure}
                 value={dates}
                 onChange={setDates}
@@ -613,7 +616,7 @@ export default function HeroSearch() {
                 labels={L.flightDates}
                 unit="days"
               />
-              {guests(false, L.passengers)}
+              {guests(false, L.passengers, "sm:col-span-2")}
             </>
           )}
 
@@ -637,9 +640,9 @@ export default function HeroSearch() {
 
         <button
           type="submit"
-          className="mx-auto mt-4 flex h-12 w-full max-w-md items-center justify-center gap-2 rounded-lg bg-gold-500 text-base font-bold text-brand-950 shadow-md transition hover:shadow-lg hover:bg-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-800 focus-visible:ring-offset-2"
+          className="mx-auto mt-4 flex h-11 w-full max-w-xs items-center justify-center gap-2 rounded-lg bg-gold-500 text-sm font-bold text-brand-950 transition hover:bg-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-800 focus-visible:ring-offset-2"
         >
-          <Search className="h-5 w-5" aria-hidden="true" />
+          <Search className="h-4 w-4" aria-hidden="true" />
           {L.search}
         </button>
 

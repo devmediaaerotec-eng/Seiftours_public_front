@@ -244,3 +244,21 @@
 .search-bar > div > button[aria-haspopup]:focus-visible {
   box-shadow: 0 0 0 2px rgb(10 124 149 / 0.4);
 }
+
+/* Home search card: the shared date picker matches the card's light fields (HeroSearch) */
+.hero-fields > div > button[aria-haspopup] {
+  min-height: 52px;
+  border-color: rgb(229 231 235);
+  border-radius: 0.5rem;
+}
+.hero-fields > div > button[aria-haspopup]:hover {
+  border-color: rgb(209 213 219);
+}
+.hero-fields > div > button[aria-haspopup] > svg:first-child {
+  width: 18px;
+  height: 18px;
+  color: rgb(10 124 149);
+}
+.hero-fields > div > button[aria-haspopup] .text-\[15px\] {
+  font-size: 14px;
+}
