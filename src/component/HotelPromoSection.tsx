@@ -87,18 +87,18 @@ export default function HotelPromoSection({ promos, limit = 8 }: { promos: Hotel
   const customer = (supplierStay: number) => withMarkup(supplierStay, NIGHTS, pricing.markup);
 
   return (
-    <section className="bg-gradient-to-b from-brand-50 to-white py-12 lg:py-16" aria-labelledby="hotel-promos">
+    <section className="py-10 lg:py-12" aria-labelledby="hotel-promos">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-red-500 px-3 py-1 text-xs font-bold uppercase tracking-wide text-white shadow-sm">
+            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-500">
               <Flame className="h-3.5 w-3.5" aria-hidden="true" />
               Ventes flash hôtels
             </p>
-            <h2 id="hotel-promos" className="mt-3 text-2xl font-extrabold tracking-tight text-gray-900 sm:text-3xl">
+            <h2 id="hotel-promos" className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#06303A]">
               Bons plans hôtels{best ? <span className="text-red-500"> jusqu'à -{Math.round(best)} %</span> : null}
             </h2>
-            <p className="mt-1.5 text-sm text-gray-600">
+            <p className="mt-1 text-sm text-gray-500">
               Prix en direct pour {NIGHTS} nuits · {ADULTS} adultes, du {day(checkIn)} au {day(checkOut)}
             </p>
           </div>

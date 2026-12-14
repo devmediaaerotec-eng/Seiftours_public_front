@@ -116,7 +116,7 @@ export default function BonsPlans() {
       </div>
 
       {showDeals && (
-      <section className="py-10 lg:py-14">
+      <section className="pb-2 pt-10 lg:pt-12">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
           {loading ? (
             <CardGridSkeleton count={6} />
@@ -132,16 +132,23 @@ export default function BonsPlans() {
           ) : (
             <>
             {active === "" && showHotels && (
-              <h2 className="mb-5 text-2xl font-extrabold tracking-tight text-[#06303A]">Offres Seif Tours</h2>
+              <div className="mb-6">
+                <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0A7C95]">
+                  <Tag className="h-3.5 w-3.5" aria-hidden="true" />
+                  Sélection de l'agence
+                </p>
+                <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#06303A]">Offres Seif Tours</h2>
+                <p className="mt-1 text-sm text-gray-500">Séjours et voyages négociés par notre équipe</p>
+              </div>
             )}
-            <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {visible.map((d: Deal) => {
                 const end = expiry(d.valid_until);
                 return (
                   <li key={d.id}>
                     <Link
                       to={d.to}
-                      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-gray-200/70 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#064B5C]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A7C95] focus-visible:ring-offset-2"
+                      className="group flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#064B5C]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A7C95] focus-visible:ring-offset-2"
                     >
                       <div className="skeleton relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#064B5C] to-[#0A7C95]">
                         {d.image_url && (
@@ -167,11 +174,11 @@ export default function BonsPlans() {
                         )}
                       </div>
 
-                      <div className="flex flex-1 flex-col p-5">
+                      <div className="flex flex-1 flex-col p-3.5">
                         <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#0A7C95]">
                           <Tag className="h-3 w-3" aria-hidden="true" /> {d.category_name}
                         </p>
-                        <h3 className="mt-1 line-clamp-2 text-lg font-bold text-[#06303A] transition-colors group-hover:text-[#0A7C95]">{d.title}</h3>
+                        <h3 className="mt-1 line-clamp-2 text-[15px] font-semibold text-[#06303A] transition-colors group-hover:text-[#0A7C95]">{d.title}</h3>
                         {(d.location || d.nights) && (
                           <p className="mt-1 flex flex-wrap items-center gap-x-1 text-sm text-gray-500">
                             {d.location && (<><MapPin className="h-3.5 w-3.5" aria-hidden="true" /> {d.location}</>)}
@@ -181,8 +188,8 @@ export default function BonsPlans() {
                         )}
                         {d.description && <p className="mt-2 line-clamp-2 text-sm text-gray-600">{d.description}</p>}
 
-                        <div className="mt-auto pt-5">
-                          <div className="flex items-end justify-between gap-3 border-t border-gray-100 pt-4">
+                        <div className="mt-auto pt-3">
+                          <div className="flex items-end justify-between gap-2">
                             <div>
                               {d.price != null ? (
                                 <>
@@ -194,8 +201,8 @@ export default function BonsPlans() {
                                       </span>
                                     </p>
                                   )}
-                                  <p className="flex items-baseline gap-1">
-                                    <span className="text-2xl font-extrabold text-[#0A7C95]">{amount(d.price, d.currency)}</span>
+                                  <p className="flex items-baseline gap-1 whitespace-nowrap">
+                                    <span className="text-xl font-extrabold text-[#0A7C95]">{amount(d.price, d.currency)}</span>
                                     <span className="text-xs text-gray-500">/ pers.</span>
                                   </p>
                                 </>
@@ -203,7 +210,7 @@ export default function BonsPlans() {
                                 <p className="text-lg font-extrabold text-[#0A7C95]">Prix sur devis</p>
                               )}
                             </div>
-                            <span className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F28C0F] to-[#F2B705] px-4 py-2.5 text-sm font-bold text-[#06303A] shadow-md transition group-hover:brightness-105">
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-gradient-to-r from-[#F28C0F] to-[#F2B705] px-3 py-2 text-[13px] font-bold text-[#06303A] shadow-md transition group-hover:brightness-105">
                               Profiter
                               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                             </span>
@@ -221,6 +228,12 @@ export default function BonsPlans() {
       </section>
       )}
 
+      {/* A thin rule between the two blocks when both are shown */}
+      {showHotels && showDeals && visible.length > 0 && (
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+          <hr className="mt-8 border-gray-200/80" />
+        </div>
+      )}
       {showHotels && <HotelPromoSection promos={promos} limit={active === HOTELS ? 24 : 8} />}
     </Layout>
   );
