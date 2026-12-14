@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Star, MapPin, Building2, CalendarX, ArrowRight } from "lucide-react";
+import { Star, MapPin, Building2, CalendarX, ArrowRight, BadgePercent, Coffee, Ban, Moon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { encodeRooms, type RoomConfig } from "@/lib/booking";
 
@@ -17,6 +17,21 @@ export interface Hotel {
   stars: number;
   features?: string[];
   badge?: string;
+  /** Cheapest offer of the last search (promotion, board, conditions) */
+  deal?: HotelDeal;
+  /** Nights of the searched stay: `price` is the total for them */
+  nights?: number;
+}
+
+/** What MyGo tells about a hotel's cheapest offer. There is no structured "free child" or "free board" field. */
+export interface HotelDeal {
+  rate?: number;
+  title?: string;
+  /** Supplier price of the stay before the promotion */
+  oldPrice?: number;
+  board?: string;
+  notRefundable?: boolean;
+  minStay?: number;
 }
 
 export interface HotelSearchParams {
@@ -70,10 +85,12 @@ function PriceBlock({
   price,
   oldPrice,
   searched,
+  nights = 1,
 }: {
   price: number | null;
   oldPrice?: number;
   searched: boolean;
+  nights?: number;
 }) {
   if (price === 0) {
     return <p className="text-xs italic text-gray-400">Disponibilité non confirmée</p>;
@@ -98,15 +115,50 @@ function PriceBlock({
       <span className="text-[11px] text-gray-500">à partir de</span>
       <div className="flex items-baseline gap-1">
         <span className="text-xl font-extrabold text-brand-600">{priceFormat.format(price)}</span>
-        <span className="text-xs text-gray-500">TND / nuit</span>
+        <span className="text-xs text-gray-500">
+          TND · {nights} nuit{nights > 1 ? "s" : ""}
+        </span>
+      </div>
+    </div>
+  );
+}
+ 
+const chip = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium";
+
+/** Promotion title + the conditions of the cheapest offer, as MyGo returns them */
+function DealDetails({ deal }: { deal: HotelDeal }) {
+  return (
+    <div className="mt-2 space-y-1.5">
+      {deal.title && (
+        <p title={deal.title} className="flex items-start gap-1.5 text-xs font-medium leading-snug text-gold-700">
+          <BadgePercent className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="line-clamp-2">{deal.title}</span>
+        </p>
+      )}
+      <div className="flex flex-wrap gap-1.5">
+        {deal.board && (
+          <span className={`${chip} bg-brand-100 text-brand-800`}>
+            <Coffee className="h-3 w-3" aria-hidden="true" />
+            {deal.board}
+          </span>
+        )}
+        {deal.minStay && deal.minStay > 1 && (
+          <span className={`${chip} bg-gray-100 text-gray-700`}>
+            <Moon className="h-3 w-3" aria-hidden="true" />
+            Min. {deal.minStay} nuits
+          </span>
+        )}
+        {deal.notRefundable && (
+          <span className={`${chip} bg-red-50 text-red-700`}>
+            <Ban className="h-3 w-3" aria-hidden="true" />
+            Non remboursable
+          </span>
+        )}
       </div>
     </div>
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/*  Card                                                                      */
-/* -------------------------------------------------------------------------- */
 function CardInner({ hotel, searched }: { hotel: Hotel; searched: boolean }) {
   const stars = Math.max(0, Math.min(Math.round(hotel.stars || 0), 5));
   const unavailable = searched && !(hotel.price != null && hotel.price > 0);
@@ -147,8 +199,10 @@ function CardInner({ hotel, searched }: { hotel: Hotel; searched: boolean }) {
           </span>
         </div>
 
+        {hotel.deal && <DealDetails deal={hotel.deal} />}
+
         <div className="mt-auto flex items-end justify-between gap-3 pt-3">
-          <PriceBlock price={hotel.price} oldPrice={hotel.oldPrice} searched={searched} />
+          <PriceBlock price={hotel.price} oldPrice={hotel.oldPrice} searched={searched} nights={hotel.nights} />
           <span
             aria-hidden="true"
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white"

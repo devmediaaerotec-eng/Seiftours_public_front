@@ -105,7 +105,13 @@ export interface RoomOption {
   Name: string;
   BoardingId: number;
   BoardingName: string;
+  /** Supplier price of the whole stay (MyGo prices the stay, not one night) */
   Price: number;
+  /** Price of the stay before the hotel's promotion (equal to Price when there is none) */
+  BasePrice: number;
+  NotRefundable: boolean;
+  /** Minimum number of nights required by this rate, if any */
+  MinStay: number | null;
   CancellationPolicy?: any[];
 }
 
@@ -127,6 +133,9 @@ export function toRoomOptions(match: any): RoomOption[] {
         BoardingId: Number(b.Id),
         BoardingName: b.Name ?? "",
         Price: same.reduce((sum, x) => sum + parseFloat(x.Price ?? "0"), 0),
+        BasePrice: same.reduce((sum, x) => sum + parseFloat(x.BasePrice ?? x.Price ?? "0"), 0),
+        NotRefundable: same.some((x) => x.NotRefundable === true),
+        MinStay: Number(r.MinStay) > 0 ? Number(r.MinStay) : null,
         CancellationPolicy: r.CancellationPolicy,
       }];
     });

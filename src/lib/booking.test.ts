@@ -82,8 +82,8 @@ test("toRoomOptions: numeric ids, one price per requested room summed, room miss
       Boarding: [{
         Id: 5, Name: "Demi pension",
         Pax: [
-          { Adult: 2, Rooms: [{ Id: "453", Name: "Villa", Price: "100.5" }, { Id: 47, Name: "Double", Price: "80" }] },
-          { Adult: 1, Child: [5], Rooms: [{ Id: "453", Name: "Villa", Price: "90" }, { Id: 9, Name: "Stop", Price: "1", StopReservation: true }] },
+          { Adult: 2, Rooms: [{ Id: "453", Name: "Villa", Price: "100.5", BasePrice: "120", MinStay: 4 }, { Id: 47, Name: "Double", Price: "80" }] },
+          { Adult: 1, Child: [5], Rooms: [{ Id: "453", Name: "Villa", Price: "90", NotRefundable: true }, { Id: 9, Name: "Stop", Price: "1", StopReservation: true }] },
         ],
       }],
     },
@@ -91,7 +91,7 @@ test("toRoomOptions: numeric ids, one price per requested room summed, room miss
   const opts = toRoomOptions(match);
   assert.equal(opts.length, 1);
   assert.deepEqual({ ...opts[0], CancellationPolicy: undefined }, {
-    RoomId: 453, Name: "Villa", BoardingId: 5, BoardingName: "Demi pension", Price: 190.5, CancellationPolicy: undefined,
+    RoomId: 453, Name: "Villa", BoardingId: 5, BoardingName: "Demi pension", Price: 190.5, BasePrice: 210, NotRefundable: true, MinStay: 4, CancellationPolicy: undefined,
   });
   assert.deepEqual(toRoomOptions(null), []);
 });

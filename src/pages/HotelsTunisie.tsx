@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Layout from "@/components/Layout";
 import HotelCard, { HotelCardSkeleton } from "@/components/HotelCard";
-import type { Hotel } from "@/components/HotelCard";
+import type { Hotel, HotelDeal } from "@/components/HotelCard";
 import RoomComposer, { roomSummary } from "@/components/RoomComposer";
 import DateRangePicker from "@/components/DateRangePicker";
 import DestinationPicker from "@/components/DestinationPicker";
@@ -17,13 +17,15 @@ import {
   BadgePercent,
 } from "lucide-react";
 import { mygoApi, extractSearchHotels, extractHotelId, extractLowestPrice } from "@/lib/mygoApi";
-import { perNightWithMarkup } from "@/lib/Payment";
+import { withMarkup } from "@/lib/Payment";
 import { useBookingConfig } from "@/hooks/useBookingConfig";
 import { getHotelCatalog, friendlyApiError } from "@/lib/hotelCatalog";
 
 import {
   addDays,
   decodeRooms,
+  diffDays,
+  toRoomOptions,
   encodeRooms,
   fromISO,
   isISO,
@@ -167,8 +169,8 @@ export default function HotelsTunisie() {
   const [sort, setSort] = useState<SortKey>("recommended");
   const [onlyAvailable, setOnlyAvailable] = useState(true);
   const [onlyPromo, setOnlyPromo] = useState(false);
-  // MyGo promotion rate (%) per hotel id, from the last availability search
-  const [promoRates, setPromoRates] = useState<Record<string, number>>({});
+  // Cheapest offer and promotion per hotel id, from the last availability search
+  const [deals, setDeals] = useState<Record<string, HotelDeal>>({});
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [lastSearch, setLastSearch] = useState<LastSearch | null>(null);
@@ -256,16 +258,30 @@ export default function HotelsTunisie() {
           : await mygoApi.hotelSearch({ hotelIds: ids, checkIn, checkOut, rooms });
         const results = extractSearchHotels(searchData);
 
+        // MyGo prices the whole stay: the card shows that total, like MyGo does
         const priceMap = new Map<number, number>();
-        const rates: Record<string, number> = {};
+        const found: Record<string, HotelDeal> = {};
         for (const entry of results) {
           const id = extractHotelId(entry);
-          const price = extractLowestPrice(entry);
-          if (id !== null && price !== null) priceMap.set(id, price);
-          const rate = parseFloat(entry?.Promotion?.Rate);
-          if (id !== null && rate > 0) rates[String(id)] = rate;
+          if (id === null) continue;
+          const cheapest = toRoomOptions(entry)
+            .filter((o) => o.Price > 0)
+            .sort((a, b) => a.Price - b.Price)[0];
+          const price = cheapest?.Price ?? extractLowestPrice(entry);
+          if (price !== null) priceMap.set(id, price);
+          const oldPrice = cheapest && cheapest.BasePrice > cheapest.Price + 0.5 ? cheapest.BasePrice : undefined;
+          // MyGo's rate when given, otherwise the discount its own prices show
+          const rate = parseFloat(entry?.Promotion?.Rate) || (oldPrice ? (1 - cheapest!.Price / oldPrice) * 100 : 0);
+          found[String(id)] = {
+            rate: rate >= 1 ? rate : undefined,
+            title: String(entry?.Promotion?.Title ?? "").trim() || undefined,
+            oldPrice,
+            board: cheapest?.BoardingName || undefined,
+            notRefundable: cheapest?.NotRefundable,
+            minStay: cheapest?.MinStay ?? undefined,
+          };
         }
-        setPromoRates(rates);
+        setDeals(found);
 
         if (priceMap.size === 0) {
           // Nothing bookable for these dates: keep the hotels visible instead of an empty page
@@ -420,8 +436,8 @@ export default function HotelsTunisie() {
 
   // A search gives the real promotion rate; before that, the catalogue's "Promo" theme
   const isPromo = useCallback(
-    (h: Hotel) => (searched ? (promoRates[h.id!] ?? 0) > 0 : h.badge === "Promo"),
-    [searched, promoRates]
+    (h: Hotel) => (searched ? !!deals[h.id!]?.rate : h.badge === "Promo"),
+    [searched, deals]
   );
 
   const visibleHotels = useMemo(() => {
@@ -447,6 +463,8 @@ export default function HotelsTunisie() {
     }
     return sorted;
   }, [hotels, activeCity, textQuery, minStars, searched, onlyAvailable, onlyPromo, isPromo, sort]);
+
+  const nights = lastSearch ? Math.max(1, diffDays(lastSearch.checkIn, lastSearch.checkOut)) : 1;
 
   const availableCount = useMemo(() => visibleHotels.filter(hasPrice).length, [visibleHotels]);
 
@@ -769,19 +787,26 @@ export default function HotelsTunisie() {
                       searchLoading ? "pointer-events-none opacity-50" : ""
                     }`}
                   >
-                    {visibleHotels.slice(0, visibleCount).map((h) => (
-                      <HotelCard
-                        key={h.id}
-                        // MyGo price + agency markup: the same price the hotel page and checkout will show
-                        hotel={{
-                          ...h,
-                          price: hasPrice(h) ? perNightWithMarkup(h.price as number, pricing.markup) : h.price,
-                          // same rule as the Promotions filter, so a badge always matches it
-                          badge: !searched ? h.badge : promoRates[h.id!] ? `-${Math.round(promoRates[h.id!])} %` : undefined,
-                        }}
-                        searchParams={lastSearch ?? undefined}
-                      />
-                    ))}
+                    {visibleHotels.slice(0, visibleCount).map((h) => {
+                      const deal = searched ? deals[h.id!] : undefined;
+                      // MyGo stay price + agency markup: the same total the hotel page and checkout will show
+                      const customer = (supplierStay: number) => withMarkup(supplierStay, nights, pricing.markup);
+                      return (
+                        <HotelCard
+                          key={h.id}
+                          hotel={{
+                            ...h,
+                            price: hasPrice(h) ? customer(h.price as number) : h.price,
+                            oldPrice: hasPrice(h) && deal?.oldPrice ? customer(deal.oldPrice) : undefined,
+                            // same rule as the Promotions filter, so a badge always matches it
+                            badge: !searched ? h.badge : deal?.rate ? `-${Math.round(deal.rate)} %` : undefined,
+                            deal: hasPrice(h) ? deal : undefined,
+                            nights,
+                          }}
+                          searchParams={lastSearch ?? undefined}
+                        />
+                      );
+                    })}
                   </div>
 
                   {visibleCount < visibleHotels.length && (

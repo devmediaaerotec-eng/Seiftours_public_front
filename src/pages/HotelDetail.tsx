@@ -41,11 +41,13 @@ import {
   Coffee,
   Volleyball,
   type LucideIcon,
+  BadgePercent,
 } from "lucide-react";
 
 
 
-const PRICE_BASIS: "night" | "stay" = "night";
+// MyGo prices the whole stay (checked: 1 night 166 TND, 3 nights 472 TND for the same room). Server: HotelBookingService.
+const PRICE_BASIS: "night" | "stay" = "stay";
 
 
 const OFFER_TTL_MS = 10 * 60 * 1000;
@@ -135,6 +137,8 @@ export default function HotelDetail() {
   const [showFullDescription, setShowFullDescription] = useState(false);
 
   const [offers, setOffers] = useState<RoomOption[]>([]);
+  // The hotel's promotion for these dates, as MyGo returns it (rate, sometimes a title)
+  const [promo, setPromo] = useState<{ rate: number; title: string } | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
@@ -183,6 +187,7 @@ export default function HotelDetail() {
     if (!hotelId || !hasDates) {
       setOffers([]);
       setToken(null);
+      setPromo(null);
       setSearchedAt(null);
       return;
     }
@@ -200,6 +205,8 @@ export default function HotelDetail() {
 
         setToken(match?.Token ?? null);
         setOffers(options);
+        const rate = parseFloat(match?.Promotion?.Rate);
+        setPromo(rate > 0 ? { rate, title: String(match?.Promotion?.Title ?? "").trim() } : null);
         setSearchedAt(Date.now());
         // keep the previous choice if it still exists, otherwise the first offer
         setPick((prev) => {
@@ -461,6 +468,16 @@ export default function HotelDetail() {
                 )}
               </div>
 
+              {hasDates && promo && offers.length > 0 && (
+                <p className="mt-3 flex items-start gap-2 rounded-xl bg-gold-50 px-3 py-2 text-sm text-gold-700 ring-1 ring-gold-500/30">
+                  <BadgePercent className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    <strong>Promotion -{Math.round(promo.rate)} %</strong>
+                    {promo.title ? ` · ${promo.title}` : " déjà déduite des prix ci-dessous"}
+                  </span>
+                </p>
+              )}
+
               {!hasDates ? (
                 <div className="mt-4 flex items-center gap-3 rounded-2xl bg-brand-100 p-4 text-sm text-brand-800">
                   <CalendarDays className="h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
@@ -565,14 +582,31 @@ export default function HotelDetail() {
                                 </span>
                               )}
                             </span>
-                            {o.BoardingName && (
-                              <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-800">
-                                <Utensils className="h-3 w-3" aria-hidden="true" /> {o.BoardingName}
-                              </span>
-                            )}
+                            <span className="mt-1 flex flex-wrap gap-1.5">
+                              {o.BoardingName && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-800">
+                                  <Utensils className="h-3 w-3" aria-hidden="true" /> {o.BoardingName}
+                                </span>
+                              )}
+                              {o.MinStay && o.MinStay > 1 && (
+                                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
+                                  Min. {o.MinStay} nuits
+                                </span>
+                              )}
+                              {o.NotRefundable && (
+                                <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">
+                                  Non remboursable
+                                </span>
+                              )}
+                            </span>
                           </span>
                         </span>
                         <span className="shrink-0 text-right">
+                          {o.BasePrice > o.Price + 0.5 && (
+                            <span className="block text-xs text-gray-400 line-through">
+                              {money(withMarkup(o.BasePrice, Math.max(1, nights), pricing.markup))}
+                            </span>
+                          )}
                           <span className="block text-lg font-extrabold text-brand-600 sm:text-xl">
                             {money(stayTotal(o))}
                           </span>
@@ -611,7 +645,7 @@ export default function HotelDetail() {
 
             {facilities.length > 0 && (
               <section className={card}>
-                <h2 className="text-lg font-bold text-gray-900">Équipements & services</h2>
+                <h2 className="text-lg font-bold text-gray-900">Équipements et services</h2>
                 <ul className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
                   {facilities.map((f, i) => {
                     const Icon = amenityIcon(f);
