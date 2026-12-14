@@ -205,7 +205,7 @@ export default function BonsPlans() {
                                   {d.old_price && (
                                     <p className="flex items-center gap-2 text-xs">
                                       <span className="text-gray-400 line-through">{amount(d.old_price, d.currency)}</span>
-                                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
+                                      <span className="rounded-full bg-gold-50 px-2 py-0.5 font-semibold text-gold-700">
                                         -{amount(d.old_price - d.price, d.currency)}
                                       </span>
                                     </p>

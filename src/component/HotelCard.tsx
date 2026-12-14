@@ -143,7 +143,7 @@ const featureIcon = (title: string) => FEATURE_ICONS.find(([re]) => re.test(titl
 /** Coloured ribbons on the photo, like MyGo: free child (green), promotion (red) */
 function Ribbons({ hotel }: { hotel: Hotel }) {
   const { deal } = hotel;
-  const ribbon = "flex w-fit items-center gap-1 rounded-r-md py-1 pl-2.5 pr-2 text-[11px] font-bold text-white shadow";
+  const ribbon = "flex w-fit items-center gap-1 rounded-r-md py-1 pl-2.5 pr-2 text-[11px] font-bold shadow";
   if (!deal) {
     return hotel.badge ? (
       <span className="absolute left-2.5 top-2.5 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-brand-800 shadow-sm">
@@ -155,20 +155,20 @@ function Ribbons({ hotel }: { hotel: Hotel }) {
     <>
       <div className="absolute left-0 top-2.5 flex flex-col gap-1">
         {deal.freeChild && (
-          <span className={`${ribbon} bg-emerald-600`}>
+          <span className={`${ribbon} bg-brand-600 text-white`}>
             <Baby className="h-3.5 w-3.5" aria-hidden="true" />
             {deal.freeChild}
           </span>
         )}
         {deal.rate && (
-          <span className={`${ribbon} bg-red-500`}>
+          <span className={`${ribbon} bg-gold-500 text-brand-950`}>
             <BadgePercent className="h-3.5 w-3.5" aria-hidden="true" />
             Hôtel en promo (-{Math.round(deal.rate)} %)
           </span>
         )}
       </div>
       {deal.recommended && (
-        <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-emerald-700 shadow-sm">
+        <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-brand-800 shadow-sm">
           <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
           Recommandé
         </span>

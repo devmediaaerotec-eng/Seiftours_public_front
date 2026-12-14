@@ -474,7 +474,7 @@ export default function HotelDetail() {
                 </p>
               )}
               {hasDates && freeChild && offers.length > 0 && (
-                <p className="mt-2 flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800 ring-1 ring-emerald-600/20">
+                <p className="mt-2 flex items-center gap-2 rounded-xl bg-brand-50 px-3 py-2 text-sm font-medium text-brand-800 ring-1 ring-brand-600/20">
                   <Baby className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {freeChild}
                 </p>

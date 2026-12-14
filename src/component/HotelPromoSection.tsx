@@ -103,12 +103,12 @@ export default function HotelPromoSection({
         {/* Header: title on the left, view tabs and the link on the right (same height as the agency header) */}
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
           <div>
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-500">
+            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold-600">
               <Flame className="h-3.5 w-3.5" aria-hidden="true" />
               Ventes flash hôtels
             </p>
             <h2 id="hotel-promos" className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#06303A]">
-              Bons plans hôtels{best ? <span className="text-red-500"> jusqu'à -{Math.round(best)} %</span> : null}
+              Bons plans hôtels{best ? <span className="text-brand-600"> jusqu'à -{Math.round(best)} %</span> : null}
             </h2>
             <p className="mt-1 text-sm text-gray-500">
               Prix en direct pour {NIGHTS} nuits · {ADULTS} adultes, du {day(checkIn)} au {day(checkOut)}
@@ -133,7 +133,7 @@ export default function HotelPromoSection({
                     aria-selected={on}
                     onClick={() => setTab(key)}
                     className={`flex h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 sm:flex-none ${
-                      on ? `bg-white shadow-sm ${key === "discount" ? "text-red-600" : "text-emerald-700"}` : "text-gray-500 hover:text-gray-900"
+                      on ? `bg-white shadow-sm ${key === "discount" ? "text-gold-700" : "text-brand-800"}` : "text-gray-500 hover:text-gray-900"
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />

@@ -611,7 +611,7 @@ export default function HotelsTunisie() {
             aria-pressed={onlyPromo}
             onClick={() => setOnlyPromo((v) => !v)}
             className={`flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
-              onlyPromo ? "border-red-500 bg-red-500 text-white shadow-sm" : "border-gray-200 bg-white text-gray-600 hover:text-gray-900"
+              onlyPromo ? "border-gold-500 bg-gold-500 text-brand-950 shadow-sm" : "border-gray-200 bg-white text-gray-600 hover:text-gray-900"
             }`}
           >
             <BadgePercent className="h-3.5 w-3.5" aria-hidden="true" />
