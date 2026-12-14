@@ -180,7 +180,17 @@ function useItems(
         key: "deals",
         label: "Bons plans",
         to: ROUTES.deals,
-        
+        all: { label: "Tous les bons plans", to: ROUTES.deals },
+        // Same tabs as the Bons plans page: MyGo hotel promotions, then the agency's deal categories
+        groups: [
+          {
+            title: "Type de bon plan",
+            links: [
+              { label: "Ventes flash hôtels", to: `${ROUTES.deals}?offre=hotels` },
+              ...nav.deal_categories.map((c) => ({ label: c.name, to: `${ROUTES.deals}?offre=${c.slug}` })),
+            ],
+          },
+        ],
       },
       { key: "transport", label: "Transport", to: ROUTES.transport },
       { key: "flights", label: "Vols", to: ROUTES.flights },

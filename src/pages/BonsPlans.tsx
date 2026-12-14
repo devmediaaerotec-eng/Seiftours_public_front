@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Clock, MapPin, Tag, ArrowRight, LayoutGrid, BedDouble, CalendarClock, Plane, Loader2, type LucideIcon } from "lucide-react";
 import { useDeals, type Deal } from "@/hooks/Usedeals";
 import HotelPromoSection, { useHotelPromos } from "@/components/HotelPromoSection";
+import { useNav } from "@/hooks/Usenav";
 
 const CURRENCY: Record<string, string> = { EUR: "€", USD: "$" };
 const amount = (n: number, cur: string) =>
@@ -38,11 +39,15 @@ export default function BonsPlans() {
 
   // ?offre=slug (lien du menu) : "hotels", une catégorie de la base, sinon tout
   const offre = params.get("offre") ?? "";
-  const active = offre === HOTELS || categories.some((c) => c.slug === offre) ? offre : "";
+  // The menu lists every category, even one without offers yet: it still gets its tab (count 0) when chosen
+  const navCategory = useNav().deal_categories.find((c) => c.slug === offre);
+  const emptyChosen = navCategory && !categories.some((c) => c.slug === offre) ? [{ ...navCategory, count: 0 }] : [];
+  const active = offre === HOTELS || categories.some((c) => c.slug === offre) || emptyChosen.length ? offre : "";
   const tabs = [
     { slug: "", name: "Tout", count: items.length + (promos.hotels?.length ?? 0) },
     ...(hotelsShown ? [{ slug: HOTELS, name: "Hôtels", count: promos.hotels?.length ?? null }] : []),
     ...categories,
+    ...emptyChosen,
   ];
   const visible = useMemo(() => (active ? items.filter((d) => d.category === active) : items), [items, active]);
   const showDeals = active !== HOTELS;
