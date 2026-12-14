@@ -5,14 +5,19 @@ import PageHero from "@/components/PageHero";
 import ListState from "@/components/ListState";
 import { CardGridSkeleton } from "@/components/Loader";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Flame, Clock, MapPin, Tag, ArrowRight } from "lucide-react";
+import { Clock, MapPin, Tag, ArrowRight, LayoutGrid, BedDouble, CalendarClock, Plane, Loader2, type LucideIcon } from "lucide-react";
 import { useDeals, type Deal } from "@/hooks/Usedeals";
-import HotelPromoSection from "@/components/HotelPromoSection";
+import HotelPromoSection, { useHotelPromos } from "@/components/HotelPromoSection";
 
 const CURRENCY: Record<string, string> = { EUR: "€", USD: "$" };
 const amount = (n: number, cur: string) =>
   cur === "TND" ? `${n.toLocaleString("fr-FR")} TND` : `${n.toLocaleString("fr-FR")} ${CURRENCY[cur] ?? cur}`;
 
+
+// The "Hôtels" tab is MyGo's live promotions; the other tabs are the agency's deal categories
+const HOTELS = "hotels";
+const typeIcon = (slug: string): LucideIcon =>
+  slug === HOTELS ? BedDouble : /early/i.test(slug) ? CalendarClock : /voyage|circuit|omra|vol/i.test(slug) ? Plane : Tag;
 
 function expiry(iso: string | null): string | null {
   if (!iso) return null;
@@ -28,10 +33,27 @@ export default function BonsPlans() {
   const { categories, items, updatedAt, loading, error, retry } = useDeals(lang === "EN" ? "en" : "fr");
   const [params, setParams] = useSearchParams();
 
-  // ?offre=slug (lien du menu) : catégorie inconnue = toutes
-  const active = categories.some((c) => c.slug === params.get("offre")) ? params.get("offre")! : "";
+  const promos = useHotelPromos();
+  const hotelsShown = !promos.failed && promos.hotels?.length !== 0; // loading or some promotions
+
+  // ?offre=slug (lien du menu) : "hotels", une catégorie de la base, sinon tout
+  const offre = params.get("offre") ?? "";
+  const active = offre === HOTELS || categories.some((c) => c.slug === offre) ? offre : "";
+  const tabs = [
+    { slug: "", name: "Tout", count: items.length + (promos.hotels?.length ?? 0) },
+    ...(hotelsShown ? [{ slug: HOTELS, name: "Hôtels", count: promos.hotels?.length ?? null }] : []),
+    ...categories,
+  ];
   const visible = useMemo(() => (active ? items.filter((d) => d.category === active) : items), [items, active]);
-  const maxDiscount = useMemo(() => Math.max(0, ...items.map((d) => d.discount_percent ?? 0)), [items]);
+  const showDeals = active !== HOTELS;
+  const showHotels = hotelsShown && (active === "" || active === HOTELS);
+  const maxDiscount = useMemo(
+    () =>
+      Math.round(
+        Math.max(0, ...items.map((d) => d.discount_percent ?? 0), ...(promos.hotels ?? []).map((h) => h.deal?.rate ?? 0))
+      ),
+    [items, promos.hotels]
+  );
 
   const choose = (slug: string) => setParams(slug ? { offre: slug } : {}, { replace: true });
   const updated = updatedAt
@@ -46,55 +68,53 @@ export default function BonsPlans() {
         breadcrumb="Bons plans"
       />
 
-      <section className="relative z-10 -mt-10 px-4 sm:px-6 lg:px-8">
-        <div className="relative mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-[#F28C0F] to-[#F2B705] px-6 py-5 shadow-2xl sm:flex-row sm:items-center sm:px-8">
-          <div className="flex items-center gap-4 text-[#06303A]">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#06303A] text-[#F2B705]">
-              <Flame className="h-6 w-6" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-lg font-extrabold">Promotions flash : ne manquez pas nos offres !</p>
-              <p className="text-sm font-medium opacity-80">Nouvelles offres régulièrement, places limitées</p>
-            </div>
+      {/* Type selector: overlaps the hero, one tab per kind of deal */}
+      <div className="relative z-10 mx-auto -mt-8 max-w-[1400px] px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-3 rounded-2xl bg-white p-1.5 shadow-[0_10px_40px_-12px_rgba(6,48,58,0.25)] ring-1 ring-gray-200/70">
+          <div
+            role="tablist"
+            aria-label="Type de bon plan"
+            className="flex min-w-0 flex-1 gap-1 overflow-x-auto [mask-image:linear-gradient(to_right,black_88%,transparent)] [scrollbar-width:none] sm:[mask-image:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {tabs.map((t) => {
+              const on = t.slug === active;
+              const Icon = t.slug ? typeIcon(t.slug) : LayoutGrid;
+              return (
+                <button
+                  key={t.slug || "all"}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => choose(t.slug)}
+                  className={`flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A7C95] ${
+                    on ? "bg-[#064B5C] text-white shadow-sm" : "text-[#06303A] hover:bg-gray-50"
+                  }`}
+                >
+                  <Icon className={`h-4 w-4 ${on ? "text-[#F2B705]" : "text-[#0A7C95]"}`} aria-hidden="true" />
+                  {t.name}
+                  {t.count === null ? (
+                    <Loader2 className="h-3 w-3 animate-spin opacity-60" aria-label="Chargement" />
+                  ) : (
+                    <span className={`rounded-full px-1.5 text-[11px] font-bold ${on ? "bg-white/20" : "bg-gray-100 text-gray-500"}`}>{t.count}</span>
+                  )}
+                </button>
+              );
+            })}
           </div>
           {updated && (
-            <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 text-xs font-semibold text-[#06303A]">
+            <span className="hidden shrink-0 items-center gap-1.5 pr-3 text-xs text-gray-500 lg:inline-flex">
               <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Mis à jour le {updated}
             </span>
           )}
         </div>
-      </section>
+      </div>
 
-      <section className="py-12 lg:py-16">
+      {showDeals && (
+      <section className="py-10 lg:py-14">
         <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-          {/* Filtres : catégories de la base */}
-          {categories.length > 1 && (
-            <div role="group" aria-label="Catégories" className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
-              {[{ slug: "", name: "Toutes", count: items.length }, ...categories].map((c) => {
-                const on = c.slug === active;
-                return (
-                  <button
-                    key={c.slug || "all"}
-                    type="button"
-                    onClick={() => choose(c.slug)}
-                    aria-pressed={on}
-                    className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A7C95] focus-visible:ring-offset-2 ${
-                      on
-                        ? "border-[#064B5C] bg-[#064B5C] text-white shadow-md"
-                        : "border-gray-200 bg-white text-[#06303A] hover:border-[#0A7C95]/40 hover:text-[#0A7C95]"
-                    }`}
-                  >
-                    {c.name}
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${on ? "bg-white/20" : "bg-gray-100 text-gray-500"}`}>{c.count}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
           {loading ? (
             <CardGridSkeleton count={6} />
-          ) : error || visible.length === 0 ? (
+          ) : !error && visible.length === 0 && showHotels ? null : error || visible.length === 0 ? (
             <ListState
               error={!!error}
               onRetry={retry}
@@ -104,6 +124,10 @@ export default function BonsPlans() {
               contactSubject="general"
             />
           ) : (
+            <>
+            {active === "" && showHotels && (
+              <h2 className="mb-5 text-2xl font-extrabold tracking-tight text-[#06303A]">Offres Seif Tours</h2>
+            )}
             <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((d: Deal) => {
                 const end = expiry(d.valid_until);
@@ -185,11 +209,13 @@ export default function BonsPlans() {
                 );
               })}
             </ul>
+            </>
           )}
         </div>
       </section>
+      )}
 
-      <HotelPromoSection />
+      {showHotels && <HotelPromoSection promos={promos} limit={active === HOTELS ? 24 : 8} />}
     </Layout>
   );
 }

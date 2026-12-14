@@ -12,21 +12,26 @@ import { addDays, fromISO, todayISO } from "@/lib/booking";
 // Same stay as the Hotels page opens with (tomorrow, 3 nights, 2 adults): both share one CDN-cached search
 const NIGHTS = 3;
 const ADULTS = 2;
-const SHOWN = 8;
 
 type Tab = "discount" | "child";
 
 const day = (iso: string) =>
   new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" }).format(fromISO(iso));
 
-/** Live hotel promotions from MyGo (discounts and free children), for the Bons plans page. */
-export default function HotelPromoSection() {
-  const pricing = useBookingConfig();
+export interface HotelPromos {
+  /** null while loading */
+  hotels: Hotel[] | null;
+  failed: boolean;
+  checkIn: string;
+  checkOut: string;
+}
+
+/** Live hotel promotions from MyGo (discounts and free children). */
+export function useHotelPromos(): HotelPromos {
   const [checkIn] = useState(() => addDays(todayISO(), 1));
   const checkOut = addDays(checkIn, NIGHTS);
   const [hotels, setHotels] = useState<Hotel[] | null>(null);
   const [failed, setFailed] = useState(false);
-  const [tab, setTab] = useState<Tab>("discount");
 
   useEffect(() => {
     let cancelled = false;
@@ -59,12 +64,21 @@ export default function HotelPromoSection() {
     };
   }, [checkIn, checkOut]);
 
+  return { hotels, failed, checkIn, checkOut };
+}
+
+/** The Bons plans hotel section: biggest discounts or free children, `limit` cards. */
+export default function HotelPromoSection({ promos, limit = 8 }: { promos: HotelPromos; limit?: number }) {
+  const pricing = useBookingConfig();
+  const { hotels, failed, checkIn, checkOut } = promos;
+  const [tab, setTab] = useState<Tab>("discount");
+
   const discounts = useMemo(
     () => (hotels ?? []).filter((h) => h.deal?.rate).sort((a, b) => b.deal!.rate! - a.deal!.rate!),
     [hotels]
   );
   const freeChild = useMemo(() => (hotels ?? []).filter((h) => h.deal?.freeChild), [hotels]);
-  const list = (tab === "discount" ? discounts : freeChild).slice(0, SHOWN);
+  const list = (tab === "discount" ? discounts : freeChild).slice(0, limit);
   const best = discounts[0]?.deal?.rate;
 
   // Nothing to promote (or MyGo unavailable): the page simply goes without this section
