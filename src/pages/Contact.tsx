@@ -27,12 +27,13 @@ const PHONE_HREF = AGENCY.phones[0].href;
 const WHATSAPP_NUMBER = AGENCY.whatsapp;
 const EMAIL = AGENCY.email;
 const ADDRESS_LINES = [AGENCY.address];
-const ADDRESS_MAPS_LINK = ""; // e.g. a Google Maps share link: shows a "Itinéraire" button when set
-const MAP_EMBED_URL = ""; // Google Maps > Share > Embed a map > copy the src="…" value
+const ADDRESS_MAPS_LINK = ""; 
+const MAP_EMBED_URL = ""; 
+
 
 const HOURS = [
-  { fr: "Lundi – Vendredi", en: "Monday – Friday", time: "09:00 – 18:00" },
-  { fr: "Samedi", en: "Saturday", time: "09:00 – 13:00" },
+  { fr: "Lundi – Vendredi", en: "Monday – Friday", time: "08:30 – 17:00" },
+  { fr: "Samedi", en: "Saturday", time: "08:30 – 13:00" },
 ];
 
 const SOCIALS = [

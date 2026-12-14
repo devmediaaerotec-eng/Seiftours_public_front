@@ -26,7 +26,7 @@ const failure = (status: number, description: string) =>
   );
 
 async function forward(endpoint: string, body: Record<string, unknown>): Promise<Response> {
-  // Local dev: front/public/.env.local · Vercel: Project Settings > Environment Variables
+   
   const login = process.env.MYGO_LOGIN;
   const password = process.env.MYGO_PASSWORD;
   if (!login || !password) {
