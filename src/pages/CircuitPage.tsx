@@ -13,7 +13,8 @@ const amount = (n: number, cur: string) =>
 const days = (c: TripCard) => `${c.duration_nights + 1} jours`;
 
 export default function CircuitPage() {
-  // /circuit?region=nord  ou  ?region=sud : le slug vient de la table circuit_regions
+ 
+  
   const [search] = useSearchParams();
   const region = (search.get("region") ?? "").trim().toLowerCase();
   const { data: circuits, loading, error, retry } = usePublicTrips(
@@ -23,6 +24,7 @@ export default function CircuitPage() {
   return (
     <Layout>
       <PageHero
+        compact
         title="Circuits touristiques"
          badge="Aventures guidées"
         breadcrumb="Circuits"

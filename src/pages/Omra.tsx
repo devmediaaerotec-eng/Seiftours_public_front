@@ -46,12 +46,7 @@ export default function OmraPage() {
 
   return (
     <Layout>
-    <PageHero
-  title="Omra, voyage spirituel"
-   badge="Accompagnement religieux"
-  breadcrumb="Omra"
-  image="/omra.webp"
-/>
+      <PageHero compact title="Omra, voyage spirituel" badge="Accompagnement religieux" breadcrumb="Omra" image="/omra.webp" />
 
   
        <section className="py-12 lg:py-16">
