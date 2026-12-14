@@ -236,8 +236,8 @@ export default function VolPage() {
     const phoneLink = AGENCY.phones[0];
     return (
       <Layout>
-        <PageHero title="Demande de vol envoyée" badge="Réservation de vols" breadcrumb="Vols" image={HERO_IMAGE} imagePosition="center 20%" />
-        <section className="relative z-10 -mt-18 px-4 pb-16 sm:px-6 lg:px-8">
+        <PageHero compact title="Demande de vol envoyée" badge="Réservation de vols" breadcrumb="Vols" image={HERO_IMAGE} imagePosition="center 20%" />
+        <section className="relative z-10 -mt-8 px-4 pb-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl rounded-3xl border border-gray-100 bg-white p-6 text-center shadow-2xl sm:p-10">
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50">
               <CheckCircle2 className="h-9 w-9 text-emerald-600" aria-hidden="true" />
@@ -288,23 +288,24 @@ export default function VolPage() {
   return (
     <Layout>
       <PageHero
+        compact
         title="Réservation de vol"
          badge="Toutes compagnies"
         breadcrumb="Vols"
         image={HERO_IMAGE}
         imagePosition="center 20%"
       >
-<ul className="mt-6 mb-10 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/90 sm:mb-12">          {["Toutes les compagnies aériennes", "Un conseiller dédié", "Aucun paiement en ligne"].map((t) => (
+<ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-white/85">          {["Un conseiller dédié", "Aucun paiement en ligne"].map((t) => (
             <li key={t} className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-gold-400" aria-hidden="true" />
+              <CheckCircle2 className="h-3.5 w-3.5 text-gold-400" aria-hidden="true" />
               {t}
             </li>
           ))}
         </ul>
       </PageHero>
 
-<section className="relative z-10 -mt-24 px-4 pb-20 sm:px-6 lg:px-8">
-    <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-24 -z-10 bg-brand-50" />
+<section className="relative z-10 -mt-8 px-4 pb-20 sm:px-6 lg:px-8">
+    <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-8 -z-10 bg-brand-50" />
 
         {/* Soft travel backdrop: dotted flight path */}
         <svg aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-24 mx-auto hidden h-64 w-full max-w-6xl text-brand-600/15 lg:block" viewBox="0 0 1200 260" fill="none">

@@ -10,8 +10,10 @@ interface PageHeroProps {
   image?: string;
   /** CSS object-position of the image, e.g. "center 20%" to keep the top of a tall photo */
   imagePosition?: string;
-  /** Slim banner (as on the hotels page): small title, badge on the right, little height */
+  /** Slim banner (as on the hotels page): small title, badge and children on the right, little height */
   compact?: boolean;
+  /** Breadcrumb's first link (translated pages) */
+  home?: string;
   children?: ReactNode;
 }
 
@@ -28,6 +30,7 @@ export default function PageHero({
   image = "/side-right.png",
   imagePosition = "center 55%",
   compact = false,
+  home = "Accueil",
   children,
 }: PageHeroProps) {
   if (compact) {
@@ -38,7 +41,7 @@ export default function PageHero({
         <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
           <nav aria-label="Fil d'Ariane" className="mb-3 flex items-center gap-1.5 text-xs text-white/70">
             <Link to="/" className="transition-colors hover:text-gold-400">
-              Accueil
+              {home}
             </Link>
             {breadcrumb && (
               <>
@@ -54,15 +57,19 @@ export default function PageHero({
               <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
               <div className="mt-2 h-0.5 w-12 rounded-full bg-gold-500" aria-hidden="true" />
             </div>
-            {badge && (
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
-                <span className="h-1.5 w-1.5 rounded-full bg-gold-400" aria-hidden="true" />
-                {badge}
-              </span>
+            {(badge || children) && (
+              <div className="flex flex-wrap items-center gap-2">
+                {badge && (
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+                    <span className="h-1.5 w-1.5 rounded-full bg-gold-400" aria-hidden="true" />
+                    {badge}
+                  </span>
+                )}
+                {children}
+              </div>
             )}
           </div>
           {subtitle && <p className="mt-3 max-w-2xl text-sm text-white/85">{subtitle}</p>}
-          {children}
         </div>
       </section>
     );
