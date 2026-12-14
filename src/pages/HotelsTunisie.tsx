@@ -229,8 +229,8 @@ export default function HotelsTunisie() {
 
   /* ------------------------------ Availability ----------------------------- */
   const runSearch = useCallback(
-    async (args: { checkIn: string; checkOut: string; rooms: RoomConfig[]; scope: Scope }) => {
-      const { checkIn, checkOut, rooms, scope } = args;
+    async (args: { checkIn: string; checkOut: string; rooms: RoomConfig[]; scope: Scope; shared?: boolean }) => {
+      const { checkIn, checkOut, rooms, scope, shared } = args;
       setSearchError(null);
       setSearchNotice(null);
       setSearchLoading(true);
@@ -246,7 +246,14 @@ export default function HotelsTunisie() {
           throw new Error("Aucun hôtel à interroger pour cette destination.");
         }
 
-        const searchData = await mygoApi.hotelSearch({ hotelIds: ids, checkIn, checkOut, rooms });
+        // One room of adults can use the CDN-cached search shared by every visitor
+        const sharable = shared && rooms.length === 1 && rooms[0].children === 0 && rooms[0].adults <= 4;
+        const searchData = sharable
+          ? await mygoApi.sharedSearch(
+              // whole catalogue, not the scope: every visitor sends the exact same, cacheable search
+              hotelsRef.current.map((h) => parseInt(h.id!, 10)).filter((n) => Number.isFinite(n)),
+              checkIn, checkOut, rooms[0].adults)
+          : await mygoApi.hotelSearch({ hotelIds: ids, checkIn, checkOut, rooms });
         const results = extractSearchHotels(searchData);
 
         const priceMap = new Map<number, number>();
@@ -343,7 +350,7 @@ export default function HotelsTunisie() {
     runSearch(
       datesValid
         ? { checkIn: ci!, checkOut: co!, rooms, scope }
-        : { checkIn: formRef.current.checkIn, checkOut: formRef.current.checkOut, rooms, scope }
+        : { checkIn: formRef.current.checkIn, checkOut: formRef.current.checkOut, rooms, scope, shared: true }
     );
   }, [catalogReady, paramsKey, cities, runSearch]);
 

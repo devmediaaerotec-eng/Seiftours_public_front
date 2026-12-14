@@ -12,6 +12,9 @@ const ENDPOINTS: Record<string, string> = {
 
 // 12 h fresh, then served stale for up to 24 h while Vercel refreshes it in the background
 const CDN_CACHE = 'public, max-age=0, s-maxage=43200, stale-while-revalidate=86400';
+// Prices move: the shared arrival search stays fresh 30 min (the hotel page re-prices live before booking)
+const SEARCH_CACHE = 'public, max-age=0, s-maxage=1800, stale-while-revalidate=3600';
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const TIMEOUT_MS = 25_000;
 
@@ -40,8 +43,7 @@ async function forward(endpoint: string, body: Record<string, unknown>): Promise
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (error) {
-    console.error(`[api/mygo] ${endpoint}: MyGo unreachable`, error);
-    return failure(502, "Le fournisseur d'hôtels ne répond pas. Merci de réessayer dans un instant.");
+     return failure(502, "Le fournisseur d'hôtels ne répond pas. Merci de réessayer dans un instant.");
   }
 
   const text = await upstream.text();
@@ -49,8 +51,7 @@ async function forward(endpoint: string, body: Record<string, unknown>): Promise
   try {
     JSON.parse(text);
   } catch {
-    console.error(`[api/mygo] ${endpoint}: non-JSON answer (HTTP ${upstream.status})`);
-    return failure(502, "Réponse invalide du fournisseur d'hôtels. Merci de réessayer dans un instant.");
+     return failure(502, "Réponse invalide du fournisseur d'hôtels. Merci de réessayer dans un instant.");
   }
 
   return new Response(text, {
@@ -59,7 +60,7 @@ async function forward(endpoint: string, body: Record<string, unknown>): Promise
   });
 }
 
-/** GET /api/mygo?endpoint=ListHotel | GET /api/mygo?endpoint=HotelDetail&id=36 */
+/** GET /api/mygo?endpoint=ListHotel | HotelDetail&id=36 | HotelSearch&ids=1,2&checkIn=…&checkOut=…&adults=2 (one room) */
 export async function GET(request: Request): Promise<Response> {
   const params = new URL(request.url).searchParams;
   const endpoint = params.get('endpoint');
@@ -71,6 +72,21 @@ export async function GET(request: Request): Promise<Response> {
     const id = Number(params.get('id'));
     if (!Number.isInteger(id) || id <= 0) return Response.json({ error: 'Invalid hotel id' }, { status: 400 });
     body = { Hotel: id };
+  } else if (endpoint === 'HotelSearch') {
+    const checkIn = params.get('checkIn') ?? '';
+    const checkOut = params.get('checkOut') ?? '';
+    const adults = Number(params.get('adults'));
+    const ids = (params.get('ids') ?? '').split(',').map(Number);
+    if (ids.length > 2000 || !ids.every((n) => Number.isInteger(n) && n > 0) || !ISO_DAY.test(checkIn) || !ISO_DAY.test(checkOut) || checkOut <= checkIn || ![1, 2, 3, 4].includes(adults)) {
+      return Response.json({ error: 'Invalid search' }, { status: 400 });
+    }
+    body = {
+      SearchDetails: {
+        BookingDetails: { CheckIn: checkIn, CheckOut: checkOut, Hotels: ids },
+        Filters: { Keywords: '', Category: [], OnlyAvailable: false, Tags: [] },
+        Rooms: [{ Adult: adults }],
+      },
+    };
   } else {
     return Response.json({ error: 'Unknown endpoint' }, { status: 404 });
   }
@@ -79,7 +95,7 @@ export async function GET(request: Request): Promise<Response> {
   // MyGo reports errors (quota, bad request...) inside a 200 body: never cache those
   const data: any = await response.clone().json().catch(() => null);
   if (response.ok && !(Number(data?.ErrorMessage?.Code) >= 400)) {
-    response.headers.set('Cache-Control', CDN_CACHE);
+    response.headers.set('Cache-Control', endpoint === 'HotelSearch' ? SEARCH_CACHE : CDN_CACHE);
   }
   return response;
 }

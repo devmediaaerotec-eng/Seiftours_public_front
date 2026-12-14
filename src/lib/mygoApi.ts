@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { toRoomOptions } from './booking';
 
-// Server-side proxy (api/mygo.ts): it adds the MyGo credentials, so they never ship to the browser
 const API = '/api/mygo';
 const DEV = import.meta.env.DEV;
 
@@ -14,7 +13,7 @@ export class MyGoError extends Error {
   }
 }
 
-/** Turns an HTTP error from the proxy into a MyGoError carrying the server's message (not "Request failed with status code 500"). */
+
 function httpError(endpoint: string, err: unknown): never {
   if (axios.isAxiosError(err)) {
     const status = err.response?.status ?? 0;
@@ -85,12 +84,6 @@ export interface SearchParams {
   keywords?: string;
 }
 
-// ── Cache persistant (localStorage) ─────────────────────────────────────────
-// - réutilise la réponse tant qu'elle est fraîche
-// - un seul appel réseau si plusieurs composants demandent la même chose
-// - si le quota (429) est dépassé : on mémorise le blocage et on n'appelle plus
-//   l'API avant l'heure indiquée par MyGo (évite de gaspiller des appels)
-// - en cas d'erreur, on retombe sur l'ancienne copie si elle existe
 
 const inflight = new Map<string, Promise<any>>();
 const DAY = 24 * 60 * 60 * 1000;
@@ -223,6 +216,14 @@ export const mygoApi = {
 
     if (opts.fresh) return run();
     return memo(`search:${JSON.stringify({ ...params, rooms })}`, 3 * 60 * 1000, run);
+  },
+
+  /** One room of adults as a GET, so the CDN shares it between visitors (the page's arrival search). */
+  sharedSearch: (hotelIds: number[], checkIn: string, checkOut: string, adults: number) => {
+    const ids = [...hotelIds].sort((a, b) => a - b); // same URL for everyone = CDN hit
+    return memo(`shared:${ids.join(',')}:${checkIn}:${checkOut}:${adults}`, 3 * 60 * 1000, () =>
+      get<any>('HotelSearch', { ids, checkIn, checkOut, adults })
+    );
   },
 
   // MyGo expects { Hotel: <id> } (sent by api/mygo.ts); { Hotel: { Id } } returns "System Error"
