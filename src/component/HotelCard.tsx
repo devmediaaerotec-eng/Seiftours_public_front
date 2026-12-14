@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { Star, MapPin, Building2, CalendarX, ArrowRight, BadgePercent, Coffee, Ban, Moon, Baby } from "lucide-react";
+import {
+  Star, MapPin, Building2, CalendarX, ArrowRight, BadgePercent, Coffee, Ban, Moon, Baby,
+  ThumbsUp, PartyPopper, Waves, Droplets, Users, Sunset, Sparkles, type LucideIcon,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { encodeRooms, type RoomConfig } from "@/lib/booking";
 
@@ -27,8 +30,10 @@ export interface Hotel {
 export interface HotelDeal {
   rate?: number;
   title?: string;
-  /** e.g. "1er enfant gratuit jusqu'à 12 ans" (MyGo FreeChild) */
+  /** e.g. "1er enfant -12 ans gratuit" (MyGo FreeChild) */
   freeChild?: string;
+  /** MyGo ranks some hotels as recommended (Recommended > 0) */
+  recommended?: boolean;
   /** Supplier price of the stay before the promotion */
   oldPrice?: number;
   board?: string;
@@ -125,6 +130,53 @@ function PriceBlock({
   );
 }
  
+// MyGo hotel activities ("Facilities"), with an icon each
+const FEATURE_ICONS: [RegExp, LucideIcon][] = [
+  [/animation/i, PartyPopper],
+  [/pieds dans l'eau|face de la mer|plage/i, Waves],
+  [/toboggan|aqua|piscine/i, Droplets],
+  [/couple|famille/i, Users],
+  [/calme|luxe/i, Sunset],
+];
+const featureIcon = (title: string) => FEATURE_ICONS.find(([re]) => re.test(title))?.[1] ?? Sparkles;
+
+/** Coloured ribbons on the photo, like MyGo: free child (green), promotion (red) */
+function Ribbons({ hotel }: { hotel: Hotel }) {
+  const { deal } = hotel;
+  const ribbon = "flex w-fit items-center gap-1 rounded-r-md py-1 pl-2.5 pr-2 text-[11px] font-bold text-white shadow";
+  if (!deal) {
+    return hotel.badge ? (
+      <span className="absolute left-2.5 top-2.5 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-brand-800 shadow-sm">
+        {hotel.badge}
+      </span>
+    ) : null;
+  }
+  return (
+    <>
+      <div className="absolute left-0 top-2.5 flex flex-col gap-1">
+        {deal.freeChild && (
+          <span className={`${ribbon} bg-emerald-600`}>
+            <Baby className="h-3.5 w-3.5" aria-hidden="true" />
+            {deal.freeChild}
+          </span>
+        )}
+        {deal.rate && (
+          <span className={`${ribbon} bg-red-500`}>
+            <BadgePercent className="h-3.5 w-3.5" aria-hidden="true" />
+            Hôtel en promo (-{Math.round(deal.rate)} %)
+          </span>
+        )}
+      </div>
+      {deal.recommended && (
+        <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-bold text-emerald-700 shadow-sm">
+          <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
+          Recommandé
+        </span>
+      )}
+    </>
+  );
+}
+
 const chip = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium";
 
 /** Promotion title + the conditions of the cheapest offer, as MyGo returns them */
@@ -135,12 +187,6 @@ function DealDetails({ deal }: { deal: HotelDeal }) {
         <p title={deal.title} className="flex items-start gap-1.5 text-xs font-medium leading-snug text-gold-700">
           <BadgePercent className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="line-clamp-2">{deal.title}</span>
-        </p>
-      )}
-      {deal.freeChild && (
-        <p className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
-          <Baby className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {deal.freeChild}
         </p>
       )}
       <div className="flex flex-wrap gap-1.5">
@@ -173,16 +219,12 @@ function CardInner({ hotel, searched }: { hotel: Hotel; searched: boolean }) {
 
   return (
     <>
-      <div className="relative h-36 overflow-hidden bg-gray-100">
+      <div className="relative h-44 overflow-hidden bg-gray-100">
         <div className={`h-full w-full ${unavailable ? "grayscale-[60%]" : ""}`}>
           <HotelImage key={hotel.image} src={hotel.image} alt={hotel.name} />
         </div>
 
-        {hotel.badge && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-brand-800 shadow-sm">
-            {hotel.badge}
-          </span>
-        )}
+        <Ribbons hotel={hotel} />
       </div>
 
       <div className="flex flex-1 flex-col p-3.5">
@@ -206,6 +248,20 @@ function CardInner({ hotel, searched }: { hotel: Hotel; searched: boolean }) {
             <span className="truncate">{hotel.location}</span>
           </span>
         </div>
+
+        {!!hotel.features?.length && (
+          <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-600">
+            {hotel.features.slice(0, 3).map((f) => {
+              const Icon = featureIcon(f);
+              return (
+                <li key={f} className="flex items-center gap-1">
+                  <Icon className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+                  {f}
+                </li>
+              );
+            })}
+          </ul>
+        )}
 
         {hotel.deal && <DealDetails deal={hotel.deal} />}
 

@@ -144,7 +144,7 @@ export function toRoomOptions(match: any): RoomOption[] {
 
 /**
  * MyGo's FreeChild ([{ Order: 1, Age: 12 }, { Order: 2, Age: 4 }]) as one short French label,
- * e.g. "1er enfant gratuit jusqu'à 12 ans". Null when the hotel has no free child.
+ * in MyGo's own wording, e.g. "1er enfant -12 ans gratuit". Null when the hotel has no free child.
  */
 export function freeChildLabel(freeChild: unknown): string | null {
   const list = (Array.isArray(freeChild) ? freeChild : [])
@@ -154,9 +154,9 @@ export function freeChildLabel(freeChild: unknown): string | null {
   if (!list.length) return null;
   if (list.every((c) => c.age === list[0].age)) {
     return list.length === 1
-      ? `1er enfant gratuit jusqu'à ${list[0].age} ans`
-      : `${list.length} enfants gratuits jusqu'à ${list[0].age} ans`;
+      ? `1er enfant -${list[0].age} ans gratuit`
+      : `${list.length} enfants -${list[0].age} ans gratuits`;
   }
   const rank = (n: number) => (n === 1 ? "1er" : `${n}e`);
-  return `Enfants gratuits : ${list.map((c) => `${rank(c.order)} jusqu'à ${c.age} ans`).join(", ")}`;
+  return `${list.map((c, i) => `${rank(c.order)}${i === 0 ? " enfant" : ""} -${c.age} ans`).join(", ")} gratuits`;
 }

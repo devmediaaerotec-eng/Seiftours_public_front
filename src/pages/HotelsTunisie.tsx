@@ -204,6 +204,7 @@ export default function HotelsTunisie() {
           image: h.Image || FALLBACK_HOTEL_IMAGE,
           price: null,
           stars: h.Category?.Star ?? 3,
+          features: (h.Facilities ?? []).map((f: any) => f?.Title).filter(Boolean),
           badge: Array.isArray(h.Theme) && h.Theme.includes("Promo") ? "Promo" : undefined,
         }))
       );
@@ -277,6 +278,7 @@ export default function HotelsTunisie() {
             rate: rate >= 1 ? rate : undefined,
             title: String(entry?.Promotion?.Title ?? "").trim() || undefined,
             freeChild: freeChildLabel(entry?.FreeChild) ?? undefined,
+            recommended: Number(entry?.Recommended) > 0,
             oldPrice,
             board: cheapest?.BoardingName || undefined,
             notRefundable: cheapest?.NotRefundable,
@@ -801,13 +803,8 @@ export default function HotelsTunisie() {
                             price: hasPrice(h) ? customer(h.price as number) : h.price,
                             oldPrice: hasPrice(h) && deal?.oldPrice ? customer(deal.oldPrice) : undefined,
                             // same rule as the Promotions filter, so a badge always matches it
-                            badge: !searched
-                              ? h.badge
-                              : deal?.rate
-                                ? `-${Math.round(deal.rate)} %`
-                                : deal?.freeChild
-                                  ? "Enfant gratuit"
-                                  : undefined,
+                            // after a search the card shows MyGo's ribbons (promotion, free child) instead
+                            badge: searched ? undefined : h.badge,
                             deal: hasPrice(h) ? deal : undefined,
                             nights,
                           }}
