@@ -195,10 +195,10 @@ function InstagramIcon({ className }: { className?: string }) {
 /*  Form helpers                                                              */
 /* -------------------------------------------------------------------------- */
 const inputClass = (error?: string) =>
-  `w-full rounded-xl border bg-white px-3.5 py-3 text-[15px] text-gray-900 outline-none transition placeholder:text-gray-400 focus:ring-2 ${
+  `w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:ring-2 ${
     error
       ? "border-red-400 focus:border-red-500 focus:ring-red-200"
-      : "border-gray-300 focus:border-brand-600 focus:ring-brand-600/20"
+      : "border-gray-200 hover:border-gray-300 focus:border-brand-600 focus:ring-brand-600/15"
   }`;
 
 function Field({
@@ -216,7 +216,7 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="mb-1 block text-[13px] font-medium text-gray-600">
         {label}
       </label>
       {children}
@@ -240,13 +240,13 @@ function InfoRow({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-4">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-600">
+    <div className="flex items-start gap-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
         {icon}
       </span>
       <div className="min-w-0">
-        <p className="text-xs font-medium text-gray-500">{label}</p>
-        <div className="mt-0.5 text-[15px] font-semibold text-gray-900">{children}</div>
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">{label}</p>
+        <div className="mt-0.5 text-sm font-medium text-gray-900">{children}</div>
       </div>
     </div>
   );
@@ -397,31 +397,21 @@ export default function Contact() {
       </PageHero>
 
       {/* flow-root keeps the tint from covering the banner where the cards overlap it */}
-<div className="flow-root bg-gradient-to-b from-brand-100 to-brand-50 pb-16">      {/* ─────────────────── Info card + form (overlap the banner) ─────────────────── */}
+<div className="flow-root pb-12">      {/* ─────────────────── Info card + form (overlap the banner) ─────────────────── */}
       <div className="relative z-10 mx-auto -mt-8 max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-[1fr_1.45fr]">
+        <div className="grid gap-5 lg:grid-cols-[1fr_1.7fr] lg:items-start">
           {/* Contact details */}
-          <aside className="relative overflow-hidden rounded-3xl border border-gray-100 border-t-4 border-t-gold-500 bg-white p-7 shadow-2xl sm:p-9">
-            <svg
-              className="pointer-events-none absolute -bottom-20 -right-20 h-72 w-72 text-brand-600 opacity-25"
-              viewBox="0 0 200 200"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle cx="100" cy="100" r="92" stroke="currentColor" strokeWidth="1.5" strokeDasharray="420 160" />
-            </svg>
+          <aside className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+            <h2 className="text-lg font-bold tracking-tight text-gray-900">{L.infoTitle}</h2>
 
-            <h2 className="relative text-xl font-extrabold text-gray-900">{L.infoTitle}</h2>
-            <div className="mt-2 h-1 w-12 rounded-full bg-gold-500" />
-
-            <div className="relative mt-7 space-y-6">
-              <InfoRow icon={<Phone className="h-5 w-5" aria-hidden="true" />} label={L.call}>
+            <div className="mt-5 space-y-4">
+              <InfoRow icon={<Phone className="h-4 w-4" aria-hidden="true" />} label={L.call}>
                 <a href={PHONE_HREF} className="hover:text-brand-600 hover:underline">
                   {PHONE_DISPLAY}
                 </a>
               </InfoRow>
 
-              <InfoRow icon={<MessageCircle className="h-5 w-5" aria-hidden="true" />} label={L.whatsapp}>
+              <InfoRow icon={<MessageCircle className="h-4 w-4" aria-hidden="true" />} label={L.whatsapp}>
                 <a
                   href={`https://wa.me/${WHATSAPP_NUMBER}`}
                   target="_blank"
@@ -432,15 +422,15 @@ export default function Contact() {
                 </a>
               </InfoRow>
 
-              <InfoRow icon={<Mail className="h-5 w-5" aria-hidden="true" />} label={L.email}>
+              <InfoRow icon={<Mail className="h-4 w-4" aria-hidden="true" />} label={L.email}>
                 <a href={`mailto:${EMAIL}`} className="break-all hover:text-brand-600 hover:underline">
                   {EMAIL}
                 </a>
               </InfoRow>
 
-              <InfoRow icon={<MapPin className="h-5 w-5" aria-hidden="true" />} label={L.address}>
+              <InfoRow icon={<MapPin className="h-4 w-4" aria-hidden="true" />} label={L.address}>
                 {ADDRESS_LINES.map((line) => (
-                  <span key={line} className="block font-medium text-gray-700">
+                  <span key={line} className="block">
                     {line}
                   </span>
                 ))}
@@ -449,7 +439,7 @@ export default function Contact() {
                     href={ADDRESS_MAPS_LINK}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:underline"
+                    className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-brand-600 hover:underline"
                   >
                     {L.directions}
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -457,19 +447,19 @@ export default function Contact() {
                 )}
               </InfoRow>
 
-              <InfoRow icon={<Clock className="h-5 w-5" aria-hidden="true" />} label={L.hours}>
+              <InfoRow icon={<Clock className="h-4 w-4" aria-hidden="true" />} label={L.hours}>
                 {HOURS.map((h) => (
-                  <span key={h.fr} className="flex justify-between gap-6 font-medium text-gray-700">
-                    <span>{lang === "EN" ? h.en : h.fr}</span>
-                    <span className="text-gray-900">{h.time}</span>
+                  <span key={h.fr} className="flex justify-between gap-6">
+                    <span className="text-gray-500">{lang === "EN" ? h.en : h.fr}</span>
+                    <span>{h.time}</span>
                   </span>
                 ))}
               </InfoRow>
             </div>
 
-            <div className="relative mt-8 border-t border-gray-100 pt-6">
-              <p className="mb-3 text-xs font-medium text-gray-500">{L.follow}</p>
-              <div className="flex gap-3">
+            <div className="mt-6 flex items-center justify-between gap-3 border-t border-gray-100 pt-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">{L.follow}</p>
+              <div className="flex gap-2">
                 {SOCIALS.map(({ label, href, Icon }) => (
                   <a
                     key={label}
@@ -477,9 +467,9 @@ export default function Contact() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-100 text-brand-600 transition-colors hover:bg-brand-600 hover:text-white"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-brand-600 transition-colors hover:bg-brand-600 hover:text-white"
                   >
-                    <Icon className="h-[18px] w-[18px]" />
+                    <Icon className="h-4 w-4" />
                   </a>
                 ))}
               </div>
@@ -489,13 +479,12 @@ export default function Contact() {
           {/* Form: first on phones (that is what visitors come for), right column on desktop */}
           <section
             id="contact-form"
-            className="order-first scroll-mt-24 rounded-3xl border border-gray-100 bg-white p-6 shadow-2xl sm:p-9 lg:order-none"
+            className="order-first scroll-mt-24 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8 lg:order-none"
           >
-            <h2 className="text-xl font-extrabold text-gray-900 sm:text-2xl">{L.formTitle}</h2>
-            <div className="mt-2 h-1 w-12 rounded-full bg-gold-500" />
-            <p className="mt-3 text-sm text-gray-600">{L.formSubtitle}</p>
+            <h2 className="text-lg font-bold tracking-tight text-gray-900">{L.formTitle}</h2>
+            <p className="mt-1 text-sm text-gray-500">{L.formSubtitle}</p>
 
-            <form onSubmit={handleSubmit} noValidate className="relative mt-6">
+            <form onSubmit={handleSubmit} noValidate className="relative mt-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field id={ids.name} label={L.name} error={errors.name}>
                   <input
@@ -557,7 +546,7 @@ export default function Contact() {
                 <Field id={ids.message} label={L.message} error={errors.message} className="sm:col-span-2">
                   <textarea
                     id={ids.message}
-                    rows={6}
+                    rows={5}
                     value={values.message}
                     onChange={(e) => set("message", e.target.value)}
                     placeholder={L.messagePh}
@@ -568,7 +557,7 @@ export default function Contact() {
                 </Field>
               </div>
 
-              <p className="mt-3 text-xs text-gray-500">{L.required}</p>
+              <p className="mt-2 text-xs text-gray-400">{L.required}</p>
 
               {/* Piège à robots : invisible pour les humains */}
               <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
@@ -578,21 +567,21 @@ export default function Contact() {
                 </label>
               </div>
 
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
                 <button
                   type="submit"
                   disabled={sending}
-                  className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl bg-gold-500 px-6 text-base font-bold text-brand-950 shadow-md transition hover:shadow-lg hover:bg-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex h-11 w-full items-center sm:flex-1 justify-center gap-2 rounded-lg bg-gold-500 px-5 text-sm font-bold text-brand-950 transition hover:bg-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <Send className="h-5 w-5" aria-hidden="true" />
+                  <Send className="h-4 w-4" aria-hidden="true" />
                   {sending ? L.sending : L.send}
                 </button>
                 <button
                   type="button"
                   onClick={sendWhatsapp}
-                  className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl border-2 border-brand-600 px-6 text-base font-bold text-brand-600 transition hover:bg-brand-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+                  className="flex h-11 w-full items-center sm:flex-1 justify-center gap-2 rounded-lg border border-brand-600/40 px-5 text-sm font-bold text-brand-600 transition hover:border-brand-600 hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
                 >
-                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   {L.sendWhatsapp}
                 </button>
               </div>
@@ -621,7 +610,7 @@ export default function Contact() {
       {/* ───────────────────────── Map (optional) ───────────────────────── */}
       {MAP_EMBED_URL && (
         <section className="mx-auto mt-10 max-w-[1400px] px-4 sm:px-6 lg:px-8">
-          <div className="overflow-hidden rounded-3xl border border-gray-100 shadow-xl">
+          <div className="overflow-hidden rounded-2xl border border-gray-200 shadow-sm">
             <iframe
               title={L.mapTitle}
               src={MAP_EMBED_URL}
