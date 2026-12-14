@@ -68,6 +68,7 @@ export default function BonsPlans() {
   return (
     <Layout>
       <PageHero
+        compact
         title="Bons plans"
          badge={maxDiscount > 0 ? `Jusqu’à -${maxDiscount}%` : "Offres exclusives"}
         breadcrumb="Bons plans"

@@ -10,6 +10,8 @@ interface PageHeroProps {
   image?: string;
   /** CSS object-position of the image, e.g. "center 20%" to keep the top of a tall photo */
   imagePosition?: string;
+  /** Slim banner (as on the hotels page): small title, badge on the right, little height */
+  compact?: boolean;
   children?: ReactNode;
 }
 
@@ -25,8 +27,47 @@ export default function PageHero({
   // Tunisian coast (also used on the home page): matches the agency and the teal palette
   image = "/side-right.png",
   imagePosition = "center 55%",
+  compact = false,
   children,
 }: PageHeroProps) {
+  if (compact) {
+    return (
+      <section className="relative overflow-hidden bg-brand-800 pb-16 pt-6 text-white lg:pb-20">
+        <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" style={{ objectPosition: imagePosition }} fetchPriority="high" />
+        <div className="absolute inset-0 bg-gradient-to-r from-brand-950/95 via-brand-800/85 to-brand-600/50" />
+        <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+          <nav aria-label="Fil d'Ariane" className="mb-3 flex items-center gap-1.5 text-xs text-white/70">
+            <Link to="/" className="transition-colors hover:text-gold-400">
+              Accueil
+            </Link>
+            {breadcrumb && (
+              <>
+                <ChevronRight className="h-3 w-3" aria-hidden="true" />
+                <span className="text-white" aria-current="page">
+                  {breadcrumb}
+                </span>
+              </>
+            )}
+          </nav>
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+              <div className="mt-2 h-0.5 w-12 rounded-full bg-gold-500" aria-hidden="true" />
+            </div>
+            {badge && (
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-gold-400" aria-hidden="true" />
+                {badge}
+              </span>
+            )}
+          </div>
+          {subtitle && <p className="mt-3 max-w-2xl text-sm text-white/85">{subtitle}</p>}
+          {children}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="relative overflow-hidden bg-brand-900">
       <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: imagePosition }} fetchPriority="high" />
