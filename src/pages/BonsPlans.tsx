@@ -52,6 +52,8 @@ export default function BonsPlans() {
   const visible = useMemo(() => (active ? items.filter((d) => d.category === active) : items), [items, active]);
   const showDeals = active !== HOTELS;
   const showHotels = hotelsShown && (active === "" || active === HOTELS);
+  // "Tout" with both kinds: side by side on large screens, headers on the same line
+  const side = active === "" && showHotels && !loading && !error && visible.length > 0;
   const maxDiscount = useMemo(
     () =>
       Math.round(
@@ -115,9 +117,16 @@ export default function BonsPlans() {
         </div>
       </div>
 
+      <div
+        className={
+          side
+            ? "mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)] gap-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-12 xl:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] xl:gap-6"
+            : ""
+        }
+      >
       {showDeals && (
-      <section className="pb-2 pt-10 lg:pt-12">
-        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+      <section className={side ? "" : "pb-2 pt-10 lg:pt-12"}>
+        <div className={side ? "" : "mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8"}>
           {loading ? (
             <CardGridSkeleton count={6} />
           ) : !error && visible.length === 0 && showHotels ? null : error || visible.length === 0 ? (
@@ -131,8 +140,8 @@ export default function BonsPlans() {
             />
           ) : (
             <>
-            {active === "" && showHotels && (
-              <div className="mb-6">
+            {side && (
+              <div className="mb-5">
                 <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0A7C95]">
                   <Tag className="h-3.5 w-3.5" aria-hidden="true" />
                   Sélection de l'agence
@@ -141,7 +150,7 @@ export default function BonsPlans() {
                 <p className="mt-1 text-sm text-gray-500">Séjours et voyages négociés par notre équipe</p>
               </div>
             )}
-            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <ul className={`grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 ${side ? "xl:grid-cols-1" : "xl:grid-cols-4"}`}>
               {visible.map((d: Deal) => {
                 const end = expiry(d.valid_until);
                 return (
@@ -228,13 +237,8 @@ export default function BonsPlans() {
       </section>
       )}
 
-      {/* A thin rule between the two blocks when both are shown */}
-      {showHotels && showDeals && visible.length > 0 && (
-        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-          <hr className="mt-8 border-gray-200/80" />
-        </div>
-      )}
-      {showHotels && <HotelPromoSection promos={promos} limit={active === HOTELS ? 24 : 8} />}
+      {showHotels && <HotelPromoSection promos={promos} inline={side} limit={active === HOTELS ? 24 : side ? 6 : 8} />}
+      </div>
     </Layout>
   );
 }

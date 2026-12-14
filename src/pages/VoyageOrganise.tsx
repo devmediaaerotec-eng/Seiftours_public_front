@@ -18,12 +18,16 @@ export default function VoyageOrganise() {
   const { data: trips, loading, error, retry } = usePublicTrips(
     destination ? { type: "organized", destination } : { type: "organized" }
   );
-  const placeName = trips[0]?.destination ?? destination.charAt(0).toUpperCase() + destination.slice(1);
+  // Without a destination the page lists every trip: its title is the section, not the first trip's place
+  const placeName = !destination
+    ? "Voyages organisés"
+    : trips[0]?.destination ?? destination.charAt(0).toUpperCase() + destination.slice(1);
 
   return (
     <Layout>
       <PageHero
-        title={  placeName }
+        compact
+        title={placeName}
          badge="Tout inclus"
         breadcrumb="Voyages organisés"
         image="/side-left.png"

@@ -67,8 +67,19 @@ export function useHotelPromos(): HotelPromos {
   return { hotels, failed, checkIn, checkOut };
 }
 
-/** The Bons plans hotel section: biggest discounts or free children, `limit` cards. */
-export default function HotelPromoSection({ promos, limit = 8 }: { promos: HotelPromos; limit?: number }) {
+/**
+ * The Bons plans hotel section: biggest discounts or free children, `limit` cards.
+ * `inline`: placed inside a parent grid (no own padding or page container), with 3 columns on large screens.
+ */
+export default function HotelPromoSection({
+  promos,
+  limit = 8,
+  inline = false,
+}: {
+  promos: HotelPromos;
+  limit?: number;
+  inline?: boolean;
+}) {
   const pricing = useBookingConfig();
   const { hotels, failed, checkIn, checkOut } = promos;
   const [tab, setTab] = useState<Tab>("discount");
@@ -87,9 +98,10 @@ export default function HotelPromoSection({ promos, limit = 8 }: { promos: Hotel
   const customer = (supplierStay: number) => withMarkup(supplierStay, NIGHTS, pricing.markup);
 
   return (
-    <section className="py-10 lg:py-12" aria-labelledby="hotel-promos">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+    <section className={inline ? "" : "py-10 lg:py-12"} aria-labelledby="hotel-promos">
+      <div className={inline ? "" : "mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8"}>
+        {/* Header: title on the left, view tabs and the link on the right (same height as the agency header) */}
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
           <div>
             <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-500">
               <Flame className="h-3.5 w-3.5" aria-hidden="true" />
@@ -103,45 +115,47 @@ export default function HotelPromoSection({ promos, limit = 8 }: { promos: Hotel
             </p>
           </div>
 
-          <Link
-            to="/hotels-tunisie?promo=1"
-            className="group inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 hover:text-brand-800"
-          >
-            Voir toutes les promos
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-          </Link>
-        </div>
+          <div className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 sm:w-auto">
+            {/* Two views: biggest discounts first, or the hotels where a child stays free */}
+            <div role="tablist" aria-label="Type d'offre" className="flex w-full rounded-full bg-gray-100 p-0.5 text-[13px] sm:w-auto">
+              {(
+                [
+                  ["discount", "Remises", Percent, discounts.length],
+                  ["child", "Enfants gratuits", Baby, freeChild.length],
+                ] as const
+              ).map(([key, label, Icon, count]) => {
+                const on = tab === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setTab(key)}
+                    className={`flex h-8 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 sm:flex-none ${
+                      on ? `bg-white shadow-sm ${key === "discount" ? "text-red-600" : "text-emerald-700"}` : "text-gray-500 hover:text-gray-900"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                    {label}
+                    {hotels && <span className="text-[11px] font-bold text-gray-400">{count}</span>}
+                  </button>
+                );
+              })}
+            </div>
 
-        {/* Two views: biggest discounts first, or the hotels where a child stays free */}
-        <div role="tablist" aria-label="Type d'offre" className="mt-6 flex w-full rounded-xl bg-white p-1 shadow-sm ring-1 ring-gray-200 sm:inline-flex sm:w-auto">
-          {(
-            [
-              ["discount", "Remises", Percent, discounts.length],
-              ["child", "Enfants gratuits", Baby, freeChild.length],
-            ] as const
-          ).map(([key, label, Icon, count]) => {
-            const on = tab === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                onClick={() => setTab(key)}
-                className={`flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-semibold sm:flex-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
-                  on ? (key === "discount" ? "bg-red-500 text-white" : "bg-emerald-600 text-white") : "text-gray-600 hover:text-gray-900"
-                }`}
-              >
-                <Icon className="h-4 w-4" aria-hidden="true" />
-                {label}
-                {hotels && <span className={`text-xs ${on ? "text-white/80" : "text-gray-400"}`}>{count}</span>}
-              </button>
-            );
-          })}
+            <Link
+              to="/hotels-tunisie?promo=1"
+              className="group inline-flex items-center gap-1 whitespace-nowrap text-sm font-bold text-brand-600 hover:text-brand-800"
+            >
+              Voir toutes les promos
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+          </div>
         </div>
 
         {/* Phone: one swipeable row · larger screens: a grid */}
-        <ul className="-mx-4 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className={`-mx-4 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3 ${inline ? "" : "xl:grid-cols-4"}`}>
           {hotels === null
             ? Array.from({ length: 4 }, (_, i) => (
                 <li key={i} className="w-[82%] shrink-0 snap-start sm:w-auto">
