@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
   AlertCircle, ArrowRight, Briefcase, Bus, BusFront, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight,
   Clock, Expand, GraduationCap, ImageOff, Loader2, Mail, MapPin, Map as MapIcon, PartyPopper, Phone, Plane,
-  RefreshCw, Route as RouteIcon, Send, ShieldCheck, Sparkles, UserRound, Users, X,
+  Flag, RefreshCw, Route as RouteIcon, Send, ShieldCheck, Sparkles, UserRound, Users, X,
 } from "lucide-react";
 import Layout from "@/components/Layout";
 import { AGENCY } from "@/lib/agency";
@@ -139,15 +139,20 @@ function validate(f: FormState): Errors {
 }
 
 const inputCls = (err?: string) =>
-  `mt-1.5 block w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 ${
-    err ? "border-red-400 focus:border-red-500 focus:ring-red-200" : "border-gray-300 focus:border-brand-600 focus:ring-brand-600/25"
+  `block w-full rounded-lg border bg-white px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 ${
+    err ? "border-red-400 focus:border-red-500 focus:ring-red-200" : "border-gray-200 hover:border-gray-300 focus:border-brand-600 focus:ring-brand-600/15"
   }`;
 
-function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: ReactNode }) {
+function Field({ id, label, error, hint, icon: Icon, children }: { id: string; label: string; error?: string; hint?: string; icon?: typeof Bus; children: ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-gray-800">{label}</label>
-      {children}
+      <label htmlFor={id} className="mb-1 block text-[13px] font-medium text-gray-600">{label}</label>
+      {Icon ? (
+        <div className="relative [&>input]:pl-9 [&>select]:pl-9">
+          <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-600/70" aria-hidden="true" />
+          {children}
+        </div>
+      ) : children}
       {error ? (
         <p id={`${id}-err`} role="alert" className="mt-1.5 flex items-start gap-1 text-xs font-medium text-red-600">
           <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {error}
@@ -159,10 +164,10 @@ function Field({ id, label, error, hint, children }: { id: string; label: string
   );
 }
 
-function SectionTitle({ icon: Icon, children }: { icon: typeof Bus; children: ReactNode }) {
+function SectionTitle({ icon: Icon, first = false, children }: { icon: typeof Bus; first?: boolean; children: ReactNode }) {
   return (
-    <h3 className="mb-3 mt-7 flex items-center gap-2 border-b border-gray-100 pb-2 text-sm font-bold text-brand-900 first:mt-0">
-      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-100 text-brand-600"><Icon className="h-4 w-4" aria-hidden="true" /></span>
+    <h3 className={`mb-3 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 ${first ? "" : "mt-6 border-t border-gray-100 pt-5"}`}>
+      <Icon className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
       {children}
     </h3>
   );
@@ -293,18 +298,18 @@ function QuoteForm({ vehicle, onVehicle, counts, maxSeats }: QuoteFormProps) {
         <label>Site web<input type="text" tabIndex={-1} autoComplete="off" value={f.website} onChange={(ev) => set("website", ev.target.value)} /></label>
       </div>
 
-      <SectionTitle icon={MapPin}>Votre trajet</SectionTitle>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="tr-pickup" label="Lieu de départ *" error={errors.pickup}>
+      <SectionTitle icon={MapPin} first>Votre trajet</SectionTitle>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field id="tr-pickup" label="Lieu de départ *" error={errors.pickup} icon={MapPin}>
           <input {...bind("pickup")} placeholder="Ex. Sousse, hôtel, aéroport…" autoComplete="off" />
         </Field>
-        <Field id="tr-destination" label="Destination *" error={errors.destination}>
+        <Field id="tr-destination" label="Destination *" error={errors.destination} icon={Flag}>
           <input {...bind("destination")} placeholder="Ex. Tozeur, Mahdia…" autoComplete="off" />
         </Field>
       </div>
 
       <SectionTitle icon={CalendarDays}>Période et horaires souhaités</SectionTitle>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <Field id="tr-startDate" label="Date de départ *" error={errors.startDate}>
           <input {...bind("startDate")} type="date" min={today} onChange={onStartDate} />
         </Field>
@@ -319,18 +324,18 @@ function QuoteForm({ vehicle, onVehicle, counts, maxSeats }: QuoteFormProps) {
         </Field>
       </div>
       {duration && (
-        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-3 py-1 text-xs font-medium text-brand-800">
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800">
           <Clock className="h-3.5 w-3.5" aria-hidden="true" /> Durée de la location : {duration}
         </p>
       )}
 
       <SectionTitle icon={Users}>Votre groupe</SectionTitle>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="tr-pax" label="Nombre de passagers *" error={errors.pax}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field id="tr-pax" label="Nombre de passagers *" error={errors.pax} icon={Users}
                hint={tooBig ? `Au-delà de ${maxSeats} places, nous étudierons une solution avec plusieurs véhicules.` : undefined}>
           <input {...bind("pax")} inputMode="numeric" placeholder="Ex. 30" />
         </Field>
-        <Field id="tr-purpose" label="Type de déplacement" error={errors.purpose}>
+        <Field id="tr-purpose" label="Type de déplacement" error={errors.purpose} icon={RouteIcon}>
           <select {...bind("purpose")}>
             {PURPOSES.map(([v, label]) => <option key={v} value={v}>{label}</option>)}
           </select>
@@ -338,29 +343,31 @@ function QuoteForm({ vehicle, onVehicle, counts, maxSeats }: QuoteFormProps) {
       </div>
 
       <fieldset className="mt-4">
-        <legend className="text-sm font-medium text-gray-800">Véhicule souhaité</legend>
-        <div role="radiogroup" className="mt-1.5 grid gap-2 sm:grid-cols-3">
+        <legend className="text-[13px] font-medium text-gray-600">Véhicule souhaité</legend>
+        <div role="radiogroup" className="mt-1 grid gap-2 sm:grid-cols-3">
           {([
             ["any", "Peu importe", Sparkles, "Nous vous conseillons"],
             ["minibus", "Minibus", Bus, counts.minibus.max ? `jusqu'à ${counts.minibus.max} places` : "grands groupes"],
             ["microbus", "Microbus", BusFront, counts.microbus.max ? `jusqu'à ${counts.microbus.max} places` : "petits groupes"],
           ] as [Vehicle, string, typeof Bus, string][]).map(([value, label, Icon, hint]) => (
             <button key={value} type="button" role="radio" aria-checked={vehicle === value} onClick={() => onVehicle(value)}
-                    className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
-                      vehicle === value ? "border-brand-600 bg-brand-100 ring-1 ring-brand-600" : "border-gray-200 hover:border-brand-600/60"}`}>
-              <Icon className={`h-5 w-5 shrink-0 ${vehicle === value ? "text-brand-600" : "text-gray-400"}`} aria-hidden="true" />
-              <span><span className="block text-sm font-semibold text-brand-900">{label}</span><span className="block text-xs text-gray-500">{hint}</span></span>
+                    className={`flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition ${
+                      vehicle === value ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600" : "border-gray-200 hover:border-gray-300"}`}>
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${vehicle === value ? "bg-brand-600 text-white" : "bg-gray-100 text-gray-500"}`}>
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span><span className="block text-[13px] font-semibold text-brand-900">{label}</span><span className="block text-[11px] text-gray-500">{hint}</span></span>
             </button>
           ))}
         </div>
       </fieldset>
 
       <SectionTitle icon={UserRound}>Vos coordonnées</SectionTitle>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="tr-name" label="Nom et prénom *" error={errors.name}>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field id="tr-name" label="Nom et prénom *" error={errors.name} icon={UserRound}>
           <input {...bind("name")} autoComplete="name" />
         </Field>
-        <Field id="tr-phone" label="Téléphone *" error={errors.phone} hint="8 chiffres : +216 est ajouté automatiquement.">
+        <Field id="tr-phone" label="Téléphone *" error={errors.phone} hint="8 chiffres : +216 est ajouté automatiquement." icon={Phone}>
           <input {...bind("phone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="98 123 456" />
         </Field>
      
@@ -374,8 +381,8 @@ function QuoteForm({ vehicle, onVehicle, counts, maxSeats }: QuoteFormProps) {
       )}
 
       <button type="submit" disabled={state === "sending"}
-              className="mt-6 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-gold-500 px-6 text-base font-bold text-brand-950 shadow-md transition hover:shadow-lg hover:bg-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-800 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70">
-        {state === "sending" ? <><Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Envoi en cours…</> : <><Send className="h-5 w-5" aria-hidden="true" /> Envoyer ma demande de devis</>}
+              className="mt-6 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-gold-500 px-6 text-sm font-bold text-brand-950 transition hover:bg-gold-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-800 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70">
+        {state === "sending" ? <><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Envoi en cours…</> : <><Send className="h-4 w-4" aria-hidden="true" /> Envoyer ma demande de devis</>}
       </button>
       <p className="mt-3 text-center text-xs text-gray-500">
         Gratuit et sans engagement. Vos informations servent uniquement à répondre à votre demande.
@@ -899,7 +906,7 @@ export default function TransportPage() {
    {/* ───────────── Demande de devis ───────────── */}
 <section
   id="devis"
-  className="scroll-mt-20 relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-brand-50 py-16 lg:py-24"
+  className="scroll-mt-20 relative overflow-hidden bg-gradient-to-b from-brand-50/60 to-white py-14 lg:py-20"
 >
   {/* Décors très discrets */}
   <div className="pointer-events-none absolute -left-32 top-40 h-80 w-80 rounded-full bg-brand-600/5 blur-3xl" />
@@ -907,20 +914,20 @@ export default function TransportPage() {
   <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
     {/* ───── En-tête ───── */}
     <div className="mx-auto max-w-2xl text-center">
-      <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand-600/20 bg-white px-3.5 py-1.5 text-xs font-semibold text-brand-600 shadow-sm">
+      <p className="mb-2 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-600">
         <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
         Réponse sous 24 h
       </p>
-      <h2 className="text-2xl font-extrabold tracking-tight text-brand-900 sm:text-3xl lg:text-4xl">
+      <h2 className="text-2xl font-extrabold tracking-tight text-brand-900 sm:text-3xl">
         Demandez votre <span className="text-brand-600">devis gratuit</span>
       </h2>
-      <p className="mt-3 text-gray-600">
+      <p className="mt-2 text-sm text-gray-500">
         Indiquez votre trajet, vos dates et vos horaires. Nous revenons vers vous avec une proposition adaptée, sans engagement.
       </p>
     </div>
 
     {/* ───── Grille 2 colonnes ───── */}
-    <div className="mt-12 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:gap-12 lg:items-start">
+    <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:gap-12 lg:items-start">
       {/* ═══ Colonne gauche : réassurance sobre ═══ */}
       <aside className="lg:sticky lg:top-24 lg:self-start">
         {/* Étapes numérotées — style editorial */}
@@ -947,18 +954,18 @@ export default function TransportPage() {
               {i < 2 && (
                 <span
                   aria-hidden="true"
-                  className="absolute left-[19px] top-11 h-[calc(100%-1rem)] w-px bg-gradient-to-b from-brand-600/30 to-transparent"
+                  className="absolute left-[19px] top-11 h-[calc(100%-1rem)] w-px bg-gradient-to-b from-brand-600/40 to-transparent"
                 />
               )}
-              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-brand-600/20 bg-white text-brand-600 shadow-sm transition group-hover:border-brand-600 group-hover:bg-brand-100">
-                <Icon className="h-4.5 w-4.5" aria-hidden="true" strokeWidth={1.8} />
-                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-white text-[10px] font-bold text-brand-800">
+              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm shadow-brand-600/20">
+                <Icon className="h-[18px] w-[18px]" aria-hidden="true" strokeWidth={1.8} />
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-gold-500 text-[10px] font-bold text-brand-950 ring-2 ring-white">
                   {i + 1}
                 </span>
               </span>
               <div className="pt-0.5">
-                <h3 className="text-[15px] font-bold text-brand-900">{title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-gray-600">{text}</p>
+                <h3 className="text-sm font-bold text-brand-900">{title}</h3>
+                <p className="mt-0.5 text-[13px] leading-relaxed text-gray-500">{text}</p>
               </div>
             </li>
           ))}
@@ -972,7 +979,7 @@ export default function TransportPage() {
           <div className="mt-3 space-y-2">
             <a
               href={AGENCY.phones[0].href}
-              className="group flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-brand-900 transition hover:border-brand-600 hover:shadow-sm"
+              className="group flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-brand-900 transition hover:border-brand-600"
             >
               <span className="inline-flex items-center gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-100 text-brand-600">
@@ -984,7 +991,7 @@ export default function TransportPage() {
             </a>
             <Link
               to={CONTACT_LINK}
-              className="group flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:border-brand-600 hover:shadow-sm"
+              className="group flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 transition hover:border-brand-600"
             >
               <span className="inline-flex items-center gap-2.5">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gray-100 text-gray-600 transition group-hover:bg-brand-100 group-hover:text-brand-600">
@@ -998,15 +1005,16 @@ export default function TransportPage() {
         </div>
 
         {/* Mini-stats de réassurance — sobres, sans fond */}
-        <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-gray-200 pt-6">
+        <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-gray-200 pt-6">
           {[
-            { value: "< 24 h", label: "Réponse" },
-            { value: "Inclus", label: "Chauffeur" },
-            { value: "0 €", label: "Engagement" },
-          ].map(({ value, label }) => (
-            <div key={label}>
-              <dd className="text-lg font-extrabold tabular-nums text-brand-900">{value}</dd>
-              <dt className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-gray-500">{label}</dt>
+            { icon: Clock, value: "< 24 h", label: "Réponse" },
+            { icon: UserRound, value: "Inclus", label: "Chauffeur" },
+            { icon: ShieldCheck, value: "Aucun", label: "Engagement" },
+          ].map(({ icon: Icon, value, label }) => (
+            <div key={label} className="flex flex-col items-start gap-1.5">
+              <Icon className="h-4 w-4 text-brand-600" aria-hidden="true" />
+              <dd className="text-base font-extrabold tabular-nums text-brand-900">{value}</dd>
+              <dt className="-mt-1 text-[10px] font-semibold uppercase tracking-wider text-gray-400">{label}</dt>
             </div>
           ))}
         </dl>
@@ -1014,14 +1022,12 @@ export default function TransportPage() {
 
       {/* ═══ Colonne droite : formulaire intégré proprement ═══ */}
       <div className="relative">
-        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_1px_3px_rgba(6,48,58,0.06),0_20px_40px_-24px_rgba(6,48,58,0.15)]">
-          {/* Fine bande décorative en haut (accent jaune → bleu) */}
-          <div aria-hidden="true" className="h-1 w-full bg-brand-600" />
+        <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
 
           {/* Header léger du formulaire */}
-          <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4 sm:px-8">
+          <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-3.5 sm:px-8">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-100 text-brand-600">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-white">
                 <Send className="h-4 w-4" aria-hidden="true" />
               </span>
               <div>
