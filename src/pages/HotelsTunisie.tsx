@@ -14,6 +14,7 @@ import {
   Star,
   ChevronRight,
   RotateCcw,
+  BadgePercent,
 } from "lucide-react";
 import { mygoApi, extractSearchHotels, extractHotelId, extractLowestPrice } from "@/lib/mygoApi";
 import { perNightWithMarkup } from "@/lib/Payment";
@@ -165,6 +166,9 @@ export default function HotelsTunisie() {
   const [minStars, setMinStars] = useState<number | null>(null);
   const [sort, setSort] = useState<SortKey>("recommended");
   const [onlyAvailable, setOnlyAvailable] = useState(true);
+  const [onlyPromo, setOnlyPromo] = useState(false);
+  // MyGo promotion rate (%) per hotel id, from the last availability search
+  const [promoRates, setPromoRates] = useState<Record<string, number>>({});
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const [lastSearch, setLastSearch] = useState<LastSearch | null>(null);
@@ -246,11 +250,15 @@ export default function HotelsTunisie() {
         const results = extractSearchHotels(searchData);
 
         const priceMap = new Map<number, number>();
+        const rates: Record<string, number> = {};
         for (const entry of results) {
           const id = extractHotelId(entry);
           const price = extractLowestPrice(entry);
           if (id !== null && price !== null) priceMap.set(id, price);
+          const rate = parseFloat(entry?.Promotion?.Rate);
+          if (id !== null && rate > 0) rates[String(id)] = rate;
         }
+        setPromoRates(rates);
 
         if (priceMap.size === 0) {
           // Nothing bookable for these dates: keep the hotels visible instead of an empty page
@@ -331,9 +339,12 @@ export default function HotelsTunisie() {
     setActiveCity(scope.cityName || "Tous");
     setTextQuery(scope.query);
 
-    if (datesValid) {
-      runSearch({ checkIn: ci!, checkOut: co!, rooms, scope });
-    }
+    // No dates in the URL: price the default period shown in the form (tomorrow, 3 nights)
+    runSearch(
+      datesValid
+        ? { checkIn: ci!, checkOut: co!, rooms, scope }
+        : { checkIn: formRef.current.checkIn, checkOut: formRef.current.checkOut, rooms, scope }
+    );
   }, [catalogReady, paramsKey, cities, runSearch]);
 
   /* ------------------------------ Manual search ---------------------------- */
@@ -400,6 +411,12 @@ export default function HotelsTunisie() {
   // While prices are being fetched, never say "no hotel": show placeholders instead
   const isPending = !loading && !error && (searchLoading || (urlHasDates && !searched && !searchError));
 
+  // A search gives the real promotion rate; before that, the catalogue's "Promo" theme
+  const isPromo = useCallback(
+    (h: Hotel) => (searched ? (promoRates[h.id!] ?? 0) > 0 : h.badge === "Promo"),
+    [searched, promoRates]
+  );
+
   const visibleHotels = useMemo(() => {
     let list = hotels.filter((h) => {
       if (activeCity !== "Tous" && h.location !== activeCity) return false;
@@ -409,6 +426,7 @@ export default function HotelsTunisie() {
 
     if (minStars) list = list.filter((h) => (h.stars ?? 0) >= minStars);
     if (searched && onlyAvailable) list = list.filter(hasPrice);
+    if (onlyPromo) list = list.filter((h) => isPromo(h));
 
     const priceOf = (h: Hotel, empty: number) => (hasPrice(h) ? (h.price as number) : empty);
 
@@ -421,7 +439,7 @@ export default function HotelsTunisie() {
       sorted.sort((a, b) => Number(hasPrice(b)) - Number(hasPrice(a)));
     }
     return sorted;
-  }, [hotels, activeCity, textQuery, minStars, searched, onlyAvailable, sort]);
+  }, [hotels, activeCity, textQuery, minStars, searched, onlyAvailable, onlyPromo, isPromo, sort]);
 
   const availableCount = useMemo(() => visibleHotels.filter(hasPrice).length, [visibleHotels]);
 
@@ -430,12 +448,13 @@ export default function HotelsTunisie() {
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [activeCity, textQuery, minStars, sort, onlyAvailable, lastSearch]);
+  }, [activeCity, textQuery, minStars, sort, onlyAvailable, onlyPromo, lastSearch]);
 
 
   const resetFilters = () => {
     selectCity("");
     setMinStars(null);
+    setOnlyPromo(false);
   };
 
   /* --------------------------------- Render -------------------------------- */
@@ -605,6 +624,20 @@ export default function HotelsTunisie() {
                 Disponibles uniquement
               </button>
             )}
+
+            <button
+              type="button"
+              aria-pressed={onlyPromo}
+              onClick={() => setOnlyPromo((v) => !v)}
+              className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+                onlyPromo
+                  ? "border-gold-500 bg-gold-50 text-gold-700"
+                  : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+              }`}
+            >
+              <BadgePercent className="h-4 w-4" aria-hidden="true" />
+              Promotions
+            </button>
           </div>
 
           {/* Sort */}
@@ -733,7 +766,12 @@ export default function HotelsTunisie() {
                       <HotelCard
                         key={h.id}
                         // MyGo price + agency markup: the same price the hotel page and checkout will show
-                        hotel={hasPrice(h) ? { ...h, price: perNightWithMarkup(h.price as number, pricing.markup) } : h}
+                        hotel={{
+                          ...h,
+                          price: hasPrice(h) ? perNightWithMarkup(h.price as number, pricing.markup) : h.price,
+                          // same rule as the Promotions filter, so a badge always matches it
+                          badge: !searched ? h.badge : promoRates[h.id!] ? `-${Math.round(promoRates[h.id!])} %` : undefined,
+                        }}
                         searchParams={lastSearch ?? undefined}
                       />
                     ))}
