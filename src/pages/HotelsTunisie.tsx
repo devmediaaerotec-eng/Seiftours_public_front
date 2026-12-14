@@ -16,17 +16,16 @@ import {
   RotateCcw,
   BadgePercent,
 } from "lucide-react";
-import { mygoApi, extractSearchHotels, extractHotelId, extractLowestPrice } from "@/lib/mygoApi";
+import { mygoApi, extractSearchHotels, extractHotelId } from "@/lib/mygoApi";
 import { withMarkup } from "@/lib/Payment";
 import { useBookingConfig } from "@/hooks/useBookingConfig";
 import { getHotelCatalog, friendlyApiError } from "@/lib/hotelCatalog";
+import { isHotelPromo, toHotelDeal } from "@/lib/hotelDeals";
 
 import {
   addDays,
   decodeRooms,
   diffDays,
-  freeChildLabel,
-  toRoomOptions,
   encodeRooms,
   fromISO,
   isISO,
@@ -266,24 +265,9 @@ export default function HotelsTunisie() {
         for (const entry of results) {
           const id = extractHotelId(entry);
           if (id === null) continue;
-          const cheapest = toRoomOptions(entry)
-            .filter((o) => o.Price > 0)
-            .sort((a, b) => a.Price - b.Price)[0];
-          const price = cheapest?.Price ?? extractLowestPrice(entry);
+          const { price, deal } = toHotelDeal(entry);
           if (price !== null) priceMap.set(id, price);
-          const oldPrice = cheapest && cheapest.BasePrice > cheapest.Price + 0.5 ? cheapest.BasePrice : undefined;
-          // MyGo's rate when given, otherwise the discount its own prices show
-          const rate = parseFloat(entry?.Promotion?.Rate) || (oldPrice ? (1 - cheapest!.Price / oldPrice) * 100 : 0);
-          found[String(id)] = {
-            rate: rate >= 1 ? rate : undefined,
-            title: String(entry?.Promotion?.Title ?? "").trim() || undefined,
-            freeChild: freeChildLabel(entry?.FreeChild) ?? undefined,
-            recommended: Number(entry?.Recommended) > 0,
-            oldPrice,
-            board: cheapest?.BoardingName || undefined,
-            notRefundable: cheapest?.NotRefundable,
-            minStay: cheapest?.MinStay ?? undefined,
-          };
+          found[String(id)] = deal;
         }
         setDeals(found);
 
@@ -324,6 +308,8 @@ export default function HotelsTunisie() {
     appliedKey.current = paramsKey;
 
     const p = new URLSearchParams(paramsKey);
+    // ?promo=1 (link from the Bons plans page): open with the Promotions filter on
+    if (p.get("promo") === "1") setOnlyPromo(true);
     const cityIdParam = p.get("cityId");
 
     let scope: Scope = { cityId: null, cityName: "", query: "" };
@@ -440,7 +426,7 @@ export default function HotelsTunisie() {
 
   // A search gives the real promotion rate; before that, the catalogue's "Promo" theme
   const isPromo = useCallback(
-    (h: Hotel) => (searched ? !!(deals[h.id!]?.rate || deals[h.id!]?.freeChild) : h.badge === "Promo"),
+    (h: Hotel) => (searched ? isHotelPromo(deals[h.id!]) : h.badge === "Promo"),
     [searched, deals]
   );
 

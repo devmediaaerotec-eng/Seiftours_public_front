@@ -7,6 +7,7 @@ import { CardGridSkeleton } from "@/components/Loader";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Flame, Clock, MapPin, Tag, ArrowRight } from "lucide-react";
 import { useDeals, type Deal } from "@/hooks/Usedeals";
+import HotelPromoSection from "@/components/HotelPromoSection";
 
 const CURRENCY: Record<string, string> = { EUR: "€", USD: "$" };
 const amount = (n: number, cur: string) =>
@@ -187,6 +188,8 @@ export default function BonsPlans() {
           )}
         </div>
       </section>
+
+      <HotelPromoSection />
     </Layout>
   );
 }
