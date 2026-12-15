@@ -802,9 +802,7 @@ export default function TransportPage() {
       <h2 className="text-2xl font-extrabold tracking-tight text-brand-900 sm:text-3xl lg:text-4xl">
         Un bus pour <span className="text-brand-600">chaque occasion</span>
       </h2>
-      <p className="mt-3 text-gray-600">
-        Quelle que soit la taille de votre groupe, nous trouvons le véhicule qui convient à votre déplacement.
-      </p>
+     
     </div>
 
     {/* Grille des occasions — 6 sur une ligne en xl */}
@@ -878,7 +876,7 @@ export default function TransportPage() {
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-2xl font-bold text-brand-900 sm:text-3xl">Notre flotte</h2>
-              <p className="mt-2 max-w-xl text-gray-600">Des véhicules entretenus, conduits par des chauffeurs professionnels. Cliquez sur une photo pour l'agrandir.</p>
+               
             </div>
             {buses.length > 0 && (
               <div role="tablist" aria-label="Filtrer par type de véhicule" className="inline-flex w-full rounded-xl bg-white p-1 shadow-sm ring-1 ring-gray-200 sm:w-auto">
@@ -952,13 +950,10 @@ export default function TransportPage() {
       <h2 className="text-2xl font-extrabold tracking-tight text-brand-900 sm:text-3xl">
         Demandez votre <span className="text-brand-600">devis gratuit</span>
       </h2>
-      <p className="mt-2 text-sm text-gray-500">
-        Indiquez votre trajet, vos dates et vos horaires. Nous revenons vers vous avec une proposition adaptée, sans engagement.
-      </p>
+     
     </div>
 
-    {/* ───── Grille 2 colonnes ───── */}
-    <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:gap-12 lg:items-start">
+     <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:gap-12 lg:items-start">
       {/* ═══ Colonne gauche : réassurance sobre ═══ */}
       <aside className="lg:sticky lg:top-24 lg:self-start">
         {/* Étapes numérotées — style editorial */}
