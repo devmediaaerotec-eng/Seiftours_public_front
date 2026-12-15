@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -397,7 +397,7 @@ function BusCard({ bus, photoIndex, onOpen, onRequest }: { bus: FleetBus; photoI
   const Icon = TYPE_ICON[bus.bus_type];
   const subtitle = [bus.brand, bus.model].filter(Boolean).join(" ");
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200 transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-gray-200/80 transition duration-300 hover:shadow-lg hover:shadow-brand-900/5">
       <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
         {bus.image_url ? (
           <button type="button" onClick={() => onOpen(photoIndex)} aria-label={`Agrandir la photo : ${TYPE_LABEL[bus.bus_type]} ${bus.seats} places`} className="block h-full w-full">
@@ -414,27 +414,56 @@ function BusCard({ bus, photoIndex, onOpen, onRequest }: { bus: FleetBus; photoI
             <span className="text-xs font-medium">Photo bientôt disponible</span>
           </div>
         )}
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-brand-800 shadow-sm">
-          <Icon className="h-3.5 w-3.5" aria-hidden="true" /> {TYPE_LABEL[bus.bus_type]}
+        <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-semibold text-brand-800 shadow-sm">
+          <Icon className="h-3 w-3" aria-hidden="true" /> {TYPE_LABEL[bus.bus_type]}
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="text-lg font-bold text-brand-900">{TYPE_LABEL[bus.bus_type]} {bus.seats} places</h3>
-        {subtitle && <p className="mt-0.5 text-sm text-gray-500">{subtitle}</p>}
-        <ul className="mt-3 flex flex-wrap gap-2 text-xs font-medium text-brand-800">
-          <li className="inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-2.5 py-1"><Users className="h-3.5 w-3.5" aria-hidden="true" /> {bus.seats} passagers</li>
-          {bus.year_made && <li className="inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-2.5 py-1"><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" /> {bus.year_made}</li>}
-          <li className="inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-2.5 py-1"><UserRound className="h-3.5 w-3.5" aria-hidden="true" /> Avec chauffeur</li>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="text-[15px] font-semibold text-brand-900">{TYPE_LABEL[bus.bus_type]} {bus.seats} places</h3>
+        {subtitle && <p className="mt-0.5 truncate text-xs text-gray-500">{subtitle}</p>}
+        <ul className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-600">
+          <li className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" /> {bus.seats} pass.</li>
+          {bus.year_made && <li className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" /> {bus.year_made}</li>}
+          <li className="inline-flex items-center gap-1"><UserRound className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" /> Chauffeur</li>
         </ul>
         <button type="button" onClick={() => onRequest(bus.bus_type)}
-                className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-brand-600 px-4 py-2.5 text-sm font-semibold text-brand-600 transition hover:bg-brand-600 hover:text-white">
-          Demander ce type de véhicule <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                className="mt-auto inline-flex items-center gap-1.5 self-start pt-3.5 text-[13px] font-semibold text-brand-600 transition hover:gap-2.5 hover:text-brand-800">
+          Demander ce véhicule <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
     </article>
   );
 }
+
+/** Toute la flotte sur une ligne : défilement horizontal (doigt, molette, flèches). */
+function FleetRow({ children, count }: { children: ReactNode; count: number }) {
+  const row = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+  const update = () => {
+    const el = row.current;
+    if (el) setEdge({ start: el.scrollLeft < 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 });
+  };
+  useEffect(() => { row.current?.scrollTo({ left: 0 }); update(); window.addEventListener("resize", update); return () => window.removeEventListener("resize", update); }, [count]);
+  const go = (d: number) => row.current?.scrollBy({ left: d * row.current.clientWidth * 0.85, behavior: "smooth" });
+  const arrow = "absolute top-[30%] z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-brand-800 shadow-md ring-1 ring-gray-200 transition hover:bg-brand-600 hover:text-white disabled:pointer-events-none disabled:opacity-0 sm:flex";
+  return (
+    <div className="relative mt-8" role="region" aria-roledescription="carrousel" aria-label="Véhicules de la flotte">
+      <button type="button" onClick={() => go(-1)} disabled={edge.start} aria-label="Véhicules précédents" className={`${arrow} -left-3`}>
+        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+      </button>
+      <div ref={row} onScroll={update}
+           className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+        {children}
+      </div>
+      <button type="button" onClick={() => go(1)} disabled={edge.end} aria-label="Véhicules suivants" className={`${arrow} -right-3`}>
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+const SLIDE = "w-[78%] shrink-0 snap-start sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] xl:w-[calc((100%-3rem)/4)]";
 
 function Lightbox({ photos, index, onChange, onClose }: { photos: FleetBus[]; index: number; onChange: (i: number) => void; onClose: () => void }) {
   useEffect(() => {
@@ -866,8 +895,8 @@ export default function TransportPage() {
           </div>
 
           {loading && (
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-              {[0, 1, 2].map((i) => <div key={i} className="h-[420px] animate-pulse rounded-2xl bg-gray-200/70" />)}
+            <div className="mt-8 flex gap-4 overflow-hidden" aria-busy="true">
+              {[0, 1, 2, 3].map((i) => <div key={i} className={`${SLIDE} h-[290px] animate-pulse rounded-2xl bg-gray-200/70`} />)}
             </div>
           )}
 
@@ -891,11 +920,13 @@ export default function TransportPage() {
           )}
 
           {shown.length > 0 && (
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <FleetRow count={shown.length}>
               {shown.map((b) => (
-                <BusCard key={b.id} bus={b} photoIndex={photoIndex.get(b.id) ?? -1} onOpen={(i) => i >= 0 && setLightbox(i)} onRequest={requestType} />
+                <div key={b.id} className={SLIDE}>
+                  <BusCard bus={b} photoIndex={photoIndex.get(b.id) ?? -1} onOpen={(i) => i >= 0 && setLightbox(i)} onRequest={requestType} />
+                </div>
               ))}
-            </div>
+            </FleetRow>
           )}
         </div>
       </section>
